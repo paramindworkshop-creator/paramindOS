@@ -1,44 +1,80 @@
-const CACHE_NAME = 'paramind-os-v5.1.0';
+const CACHE_NAME = 'paramind-pwa-auto-v2';
 const CORE_ASSETS = [
   './',
   './index.html',
-  './styles.css?v=5.1.0',
-  './config.js?v=5.1.0',
   './manifest.json',
+  './icon-192.png',
   './icon-512.png',
-  './mod_core.js?v=5.1.0'
+  './icon-512-maskable.png'
 ];
+// ملاحظة: api.js خاص بمنظومة PARAMIND OS منفصلة؛ أضفه إلى CORE_ASSETS فقط إذا دمجته داخل index.html.
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS).catch(() => {}))
+    caches.open(CACHE_NAME).then((cache) =>
+      Promise.allSettled(
+        CORE_ASSETS.map((assetUrl) =>
+          cache.add(new Request(assetUrl, { cache: 'reload' })).catch((err) => {
+            console.warn('[PARAMIND SW] تعذر تخزين الملف في الكاش:', assetUrl, err);
+          })
+        )
+      )
+    )
   );
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys()
+    caches
+      .keys()
       .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
 
-self.addEventListener('fetch', (event) => {
-  const req = event.request;
-  if (req.method !== 'GET') return;
-  if (req.url.indexOf('script.google.com') !== -1 || req.url.indexOf('script.googleusercontent.com') !== -1) return;
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
+});
 
-  const isLocalStatic = req.url.indexOf(self.location.origin) === 0;
+// استراتيجية Network-First مع Fallback منظم عند انقطاع الاتصال
+self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
+
+  const reqUrl = new URL(event.request.url);
+  if (reqUrl.protocol !== 'http:' && reqUrl.protocol !== 'https:') return;
+  if (reqUrl.origin !== self.location.origin) return;
+
   event.respondWith(
-    fetch(isLocalStatic ? new Request(req, { cache: 'no-store' }) : req)
-      .then((res) => {
-        if (res && res.status === 200 && isLocalStatic) {
-          const clone = res.clone();
-          caches.open(CACHE_NAME).then((c) => c.put(req, clone)).catch(() => {});
+    fetch(event.request)
+      .then((networkResponse) => {
+        if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic') {
+          const clone = networkResponse.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
         }
-        return res;
+        return networkResponse;
       })
-      .catch(() => caches.match(req))
+      .catch(async () => {
+        const exact = await caches.match(event.request);
+        if (exact) return exact;
+
+        const loose = await caches.match(event.request, { ignoreSearch: true });
+        if (loose) return loose;
+
+        if (event.request.mode === 'navigate') {
+          const shell = await caches.match('./index.html');
+          if (shell) return shell;
+          const root = await caches.match('./');
+          if (root) return root;
+        }
+
+        return new Response('أنت غير متصل بالإنترنت حالياً.', {
+          status: 503,
+          statusText: 'Service Unavailable',
+          headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+        });
+      })
   );
 });

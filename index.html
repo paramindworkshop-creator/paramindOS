@@ -1,0 +1,2283 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PARAMIND | منصة الإدارة العليا للإرسال الذكي</title>
+  <meta name="theme-color" content="#1a0d30" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="PARAMIND" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231a0d30' stroke='%23d4af37' stroke-width='4'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-size='34' font-weight='900' fill='%23f6d876' font-family='Arial'%3EP%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="icon-512.png" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --bg-deep: #0e061b;
+      --bg-card: #1a0d30;
+      --bg-card-2: #241342;
+      --gold: #d4af37;
+      --gold-light: #f6d876;
+      --text-main: #f8f6fc;
+      --text-muted: #c2b6d9;
+      --border-gold: rgba(212, 175, 55, 0.35);
+    }
+    * { box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top right, #261247 0%, var(--bg-deep) 65%);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding-bottom: 30px;
+    }
+    .gold-text {
+      background: linear-gradient(135deg, #f6d876 0%, #d4af37 55%, #aa821c 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 10px; padding: 12px 18px;
+      background: rgba(14, 6, 27, 0.96);
+      border-bottom: 2px solid rgba(212, 175, 55, 0.4);
+      position: sticky; top: 0; z-index: 50; backdrop-filter: blur(10px);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-logo {
+      width: 44px; height: 44px; border-radius: 12px;
+      border: 2px solid var(--gold); object-fit: cover; background: #1a0d30;
+    }
+    .brand-fallback {
+      width: 44px; height: 44px; border-radius: 12px;
+      border: 2px solid var(--gold); background: linear-gradient(135deg, #2a174a, #120822);
+      color: #f6d876; font-weight: 900; font-size: 20px;
+      display: none; align-items: center; justify-content: center;
+    }
+    .container { max-width: 1280px; margin: 0 auto; padding: 16px; }
+    .card {
+      background: linear-gradient(180deg, rgba(36, 19, 66, 0.92) 0%, rgba(22, 11, 41, 0.96) 100%);
+      border: 1px solid var(--border-gold); border-radius: 18px;
+      padding: 16px; margin-bottom: 16px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(275px, 1fr)); gap: 13px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 10px; }
+    .kpi-box {
+      background: rgba(12, 5, 24, 0.82); border: 1px solid var(--border-gold);
+      border-radius: 14px; padding: 12px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .kpi-num { font-size: 24px; font-weight: 900; margin-top: 2px; }
+    label { display: block; font-size: 12px; font-weight: 700; color: var(--gold-light); margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%; background: rgba(12, 5, 24, 0.9);
+      border: 1px solid rgba(212, 175, 55, 0.32); color: #fff;
+      padding: 9px 11px; border-radius: 10px; font-size: 13px; outline: none;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--gold-light); box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.16);
+    }
+    .btn-gold {
+      background: linear-gradient(135deg, #f6d876 0%, #d4af37 60%, #b3891d 100%);
+      color: #120822; font-weight: 800; border: none; padding: 9px 14px;
+      border-radius: 11px; cursor: pointer; font-size: 12.5px; transition: opacity .15s;
+    }
+    .btn-gold:hover { opacity: 0.92; }
+    .btn-gold:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-outline {
+      background: rgba(255, 255, 255, 0.05); color: var(--gold-light);
+      border: 1px solid var(--border-gold); padding: 8px 12px;
+      border-radius: 11px; font-weight: 700; cursor: pointer; font-size: 12px;
+    }
+    .btn-outline:hover { background: rgba(212, 175, 55, 0.15); }
+    .btn-emerald {
+      background: #059669; color: #fff; font-weight: 800; border: none;
+      padding: 9px 14px; border-radius: 11px; cursor: pointer; font-size: 12.5px;
+      text-decoration: none; display: inline-block;
+    }
+    .btn-emerald:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-blue {
+      background: #2563eb; color: #fff; font-weight: 800; border: none;
+      padding: 9px 14px; border-radius: 11px; cursor: pointer; font-size: 12.5px;
+    }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.18); color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.45); padding: 7px 11px;
+      border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 11.5px;
+    }
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 800;
+    }
+    .b-ok { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid #10b981; }
+    .b-warn { background: rgba(245, 158, 11, 0.2); color: #fcd34d; border: 1px solid #f59e0b; }
+    .b-err { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid #ef4444; }
+    .b-gold { background: rgba(212, 175, 55, 0.22); color: #f6d876; border: 1px solid #d4af37; }
+    .dropzone {
+      border: 2px dashed rgba(212, 175, 55, 0.45); border-radius: 15px;
+      padding: 20px; text-align: center; cursor: pointer;
+      background: rgba(12, 5, 24, 0.55); transition: all .2s;
+    }
+    .dropzone.active { border-color: #f6d876; background: rgba(212, 175, 55, 0.12); }
+    .table-wrap { overflow-x: auto; border-radius: 13px; border: 1px solid rgba(212, 175, 55, 0.25); max-height: 420px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th {
+      background: rgba(36, 19, 66, 0.98); color: var(--gold-light);
+      padding: 9px; text-align: right; position: sticky; top: 0; z-index: 5; white-space: nowrap;
+    }
+    td { padding: 8px 9px; border-top: 1px solid rgba(255, 255, 255, 0.07); vertical-align: middle; }
+    .progress-bar { width: 100%; height: 11px; background: rgba(255, 255, 255, 0.08); border-radius: 999px; overflow: hidden; margin-top: 7px; }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #d4af37, #10b981); transition: width .25s; }
+    .ticker {
+      background: #0b0416; border: 1px solid rgba(212, 175, 55, 0.25);
+      border-radius: 11px; padding: 9px 11px; font-size: 11.5px;
+      max-height: 135px; overflow-y: auto; margin-top: 9px;
+    }
+    .tab-row {
+      display: flex; gap: 7px; flex-wrap: wrap;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.2); padding-bottom: 10px; margin-bottom: 12px;
+    }
+    .tab-btn {
+      padding: 8px 12px; border-radius: 10px; font-size: 12px; font-weight: 800;
+      cursor: pointer; border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.05); color: #e2e8f0;
+    }
+    .tab-btn.active-ok { background: #059669; color: #fff; border-color: #10b981; }
+    .tab-btn.active-err { background: #dc2626; color: #fff; border-color: #f87171; }
+    .tab-btn.active-warn { background: #d97706; color: #fff; border-color: #fbbf24; }
+    .hidden { display: none !important; }
+    .toast-box { position: fixed; bottom: 16px; left: 16px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; max-width: 340px; }
+    .toast-item {
+      background: #1a0d30; border: 2px solid var(--gold); color: #fff;
+      padding: 10px 14px; border-radius: 12px; font-size: 12px; font-weight: 700;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6); display: flex; justify-content: space-between; gap: 10px; align-items: center;
+    }
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.8); z-index: 900;
+      display: flex; align-items: center; justify-content: center; padding: 14px; backdrop-filter: blur(4px);
+    }
+    .inbox-preview { background: #f8fafc; color: #0f172a; border-radius: 13px; padding: 11px; border: 1px solid #cbd5e1; }
+    .acc-card { background: rgba(12, 5, 24, 0.75); border-radius: 13px; padding: 12px; }
+    .handoff-banner {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.16) 0%, rgba(212, 175, 55, 0.1) 100%);
+      border: 1px solid rgba(245, 158, 11, 0.5);
+      border-radius: 13px; padding: 13px; margin-bottom: 12px;
+    }
+    .sync-bar {
+      background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 12px; padding: 8px 14px; margin-bottom: 14px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div id="toast-container" class="toast-box"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <img src="icon-192.png" class="brand-logo" alt="PARAMIND" onerror="this.style.display='none';document.getElementById('brand-fallback-badge').style.display='flex';" />
+      <div id="brand-fallback-badge" class="brand-fallback">P</div>
+      <div>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <strong class="gold-text" style="font-size:17px;">PARAMIND | الإدارة العليا</strong>
+          <span class="badge b-gold">تطبيق سحابي</span>
+        </div>
+        <div style="font-size:11.5px;color:var(--text-muted);">المُرسِل النشط: <strong id="header-sender-email" style="color:#f6d876;" dir="ltr">paramind.workshops@gmail.com</strong></div>
+      </div>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+      <button id="btn-install-app" class="btn-emerald hidden" onclick="installPWA()">📲 تثبيت التطبيق على الهاتف</button>
+      <button class="btn-outline" onclick="openModal('modal-ios-install')" id="btn-ios-guide">📱 تثبيت على آيفون</button>
+      <button class="btn-outline" onclick="syncPullFromCloud(true)">☁️ سحب من السحابة</button>
+      <button class="btn-gold" onclick="exportMasterExcel()">📥 التقرير الشامل</button>
+      <button class="btn-danger" title="تصفير البيانات" onclick="openModal('modal-reset')">🔄</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Cloud Auto-Sync Status Bar -->
+    <div class="sync-bar">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span id="cloud-sync-dot" class="badge b-gold">💾 حفظ محلي</span>
+        <span id="cloud-sync-text" style="color:#d1fae5;">يتزامن تلقائياً مع Google Sheets عند ربط رابط /exec والمفتاح السري</span>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <a id="cloud-sheet-link" href="#" target="_blank" rel="noopener noreferrer" class="btn-outline hidden" style="padding:4px 10px;font-size:11px;text-decoration:none;">📊 فتح ملف الداتا بيس</a>
+        <button class="btn-outline" style="padding:4px 10px;font-size:11px;" onclick="manualCloudSave()">⬆️ حفظ سحابي الآن</button>
+      </div>
+    </div>
+
+    <!-- KPIs -->
+    <section class="grid-4" style="margin-bottom:14px;">
+      <div class="kpi-box">
+        <div><div style="font-size:11.5px;color:var(--text-muted);">إجمالي المسجلين</div><div id="kpi-total" class="kpi-num">0</div></div>
+        <span class="badge b-gold">سجلات</span>
+      </div>
+      <div class="kpi-box" style="border-color:rgba(16,185,129,0.45);">
+        <div><div style="font-size:11.5px;color:#6ee7b7;">تم الإرسال بالبريد</div><div id="kpi-sent" class="kpi-num" style="color:#6ee7b7;">0</div></div>
+        <span class="badge b-ok">✓</span>
+      </div>
+      <div class="kpi-box" style="border-color:rgba(245,158,11,0.45);">
+        <div><div style="font-size:11.5px;color:#fcd34d;">متبقي للتنسيق</div><div id="kpi-handoff" class="kpi-num" style="color:#fcd34d;">0</div></div>
+        <span class="badge b-warn">للتصدير</span>
+      </div>
+      <div class="kpi-box" style="border-color:rgba(239,68,68,0.45);">
+        <div><div style="font-size:11.5px;color:#fca5a5;">إيميلات متعطلة</div><div id="kpi-failed" class="kpi-num" style="color:#fca5a5;">0</div></div>
+        <span class="badge b-err">!</span>
+      </div>
+    </section>
+
+    <!-- 1. Email Accounts -->
+    <section class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+        <div>
+          <h2 class="gold-text" style="margin:0;font-size:16px;">1. حسابات البريد والتبديل التلقائي (Auto-Failover)</h2>
+          <p style="margin:2px 0 0;font-size:11.5px;color:var(--text-muted);">الحساب الأول المربوط هو قاعدة البيانات السحابية الرئيسية للمزامنة التلقائية</p>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          <label style="display:flex;align-items:center;gap:5px;margin:0;cursor:pointer;background:rgba(255,255,255,0.06);padding:6px 10px;border-radius:9px;">
+            <input type="checkbox" id="auto-failover-toggle" checked onchange="saveState(true)" style="width:auto;" /> تبديل تلقائي
+          </label>
+          <button class="btn-outline" onclick="checkAllQuotas()">📊 فحص الرصيد</button>
+          <button class="btn-outline" onclick="openModal('modal-apps-script')">🔗 كود الربط</button>
+          <button class="btn-gold" onclick="openAddAccountModal()">+ حساب جديد</button>
+        </div>
+      </div>
+
+      <div id="accounts-grid" class="grid-3"></div>
+
+      <div style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.08);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <span style="font-size:11.5px;color:var(--text-muted);">الاسم الظاهر للمُرسِل: <strong style="color:#f6d876;">مبادرة PARAMIND | قسم التدريب والورش</strong></span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn-danger" onclick="simulateBanCurrentAccount()">⛔ اختبار تبديل الحظر</button>
+          <button class="btn-outline" onclick="restoreAllAccounts()">تنشيط الكل</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2 & 3. Import + Message Editor -->
+    <section class="grid-2">
+      <div class="card">
+        <h2 class="gold-text" style="margin-top:0;font-size:16px;">2. استيراد ملف مشتركي «نحنُ» (Excel / CSV)</h2>
+        <div id="dropzone" class="dropzone" onclick="document.getElementById('file-input').click()">
+          <input type="file" id="file-input" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleFileSelect(event)" />
+          <div style="font-size:26px;margin-bottom:5px;">📂</div>
+          <strong style="font-size:13px;display:block;">اضغط لاختيار ملف Excel أو CSV أو اسحبه هنا</strong>
+          <span style="font-size:11.5px;color:var(--text-muted);">يفرز الإيميلات الصالحة عن الأرقام ويمنع التكرار ويتزامن سحابياً</span>
+          <div id="loaded-file-badge" class="hidden" style="margin-top:8px;">
+            <span class="badge b-ok" id="loaded-file-name"></span>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top:10px;">
+          <button class="btn-outline" onclick="loadSampleParticipants()">🧪 بيانات تجريبية (15)</button>
+          <button class="btn-outline" onclick="downloadExcelTemplate()">📄 قالب Excel جاهز</button>
+        </div>
+
+        <div id="column-mapper" class="hidden" style="margin-top:10px;background:rgba(12,5,24,0.65);padding:10px;border-radius:11px;border:1px solid var(--border-gold);">
+          <span style="font-size:11.5px;font-weight:800;color:#f6d876;display:block;margin-bottom:6px;">تطابق الأعمدة المكتشفة:</span>
+          <div class="grid-3">
+            <div><label>الاسم</label><select id="map-name" onchange="reparseRawRows(true)"></select></div>
+            <div><label>الإيميل</label><select id="map-email" onchange="reparseRawRows(true)"></select></div>
+            <div><label>الهاتف</label><select id="map-phone" onchange="reparseRawRows(true)"></select></div>
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-top:12px;text-align:center;">
+          <div style="background:rgba(16,185,129,0.12);border:1px solid #10b981;border-radius:11px;padding:8px;">
+            <strong id="pre-valid-email" style="font-size:19px;color:#6ee7b7;display:block;">0</strong>
+            <span style="font-size:11px;">إيميل صالح</span>
+          </div>
+          <div style="background:rgba(245,158,11,0.12);border:1px solid #f59e0b;border-radius:11px;padding:8px;">
+            <strong id="pre-no-email" style="font-size:19px;color:#fcd34d;display:block;">0</strong>
+            <span style="font-size:11px;">بدون إيميل</span>
+          </div>
+          <div style="background:rgba(239,68,68,0.12);border:1px solid #ef4444;border-radius:11px;padding:8px;">
+            <strong id="pre-invalid-email" style="font-size:19px;color:#fca5a5;display:block;">0</strong>
+            <span style="font-size:11px;">صيغة خاطئة</span>
+          </div>
+        </div>
+        <div id="dedupe-note" style="font-size:11px;color:#6ee7b7;margin-top:6px;"></div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+          <h2 class="gold-text" style="margin:0;font-size:16px;">3. محرر الدعوة الرسمية والمعاينة</h2>
+          <label style="display:flex;align-items:center;gap:5px;margin:0;cursor:pointer;background:rgba(212,175,55,0.15);padding:5px 9px;border-radius:9px;">
+            <input type="checkbox" id="high-priority-toggle" checked onchange="updatePreview();saveState(true);" style="width:auto;" /> أولوية قصوى
+          </label>
+        </div>
+
+        <div class="grid-2">
+          <div><label>عنوان الورشة *</label><input type="text" id="workshop-title" value="القيادة الموقفية والذكاء العاطفي" oninput="syncDefaultSubject();updatePreview();saveStateDebounced();" /></div>
+          <div><label>موعد الورشة</label><input type="text" id="ws-time" value="السبت القادم - الساعة 8:00 مساءً عبر Zoom" oninput="updatePreview();saveStateDebounced();" /></div>
+          <div><label>المدرب / الميسّر</label><input type="text" id="ws-trainer" value="فريق التدريب المعتمد - PARAMIND" oninput="updatePreview();saveStateDebounced();" /></div>
+          <div><label>رابط قروب الواتساب *</label><input type="url" id="whatsapp-link" dir="ltr" value="https://chat.whatsapp.com/ParamindOfficialGroup2026" oninput="updatePreview();saveStateDebounced();" /></div>
+        </div>
+
+        <div style="margin-top:8px;">
+          <label>عنوان البريد (Subject) *</label>
+          <input type="text" id="email-subject" oninput="markSubjectEdited();updatePreview();saveStateDebounced();" />
+        </div>
+
+        <div style="margin-top:8px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px;margin-bottom:4px;">
+            <label style="margin:0;">نص الرسالة</label>
+            <div style="display:flex;gap:3px;flex-wrap:wrap;">
+              <button type="button" class="btn-outline" style="padding:2px 7px;font-size:10.5px;" onclick="insertVariable(this.textContent)">{الاسم}</button>
+              <button type="button" class="btn-outline" style="padding:2px 7px;font-size:10.5px;" onclick="insertVariable(this.textContent)">{الورشة}</button>
+              <button type="button" class="btn-outline" style="padding:2px 7px;font-size:10.5px;" onclick="insertVariable(this.textContent)">{الموعد}</button>
+              <button type="button" class="btn-outline" style="padding:2px 7px;font-size:10.5px;" onclick="insertVariable(this.textContent)">{المدرب}</button>
+              <button type="button" class="btn-outline" style="padding:2px 7px;font-size:10.5px;" onclick="insertVariable(this.textContent)">{الرابط}</button>
+            </div>
+          </div>
+          <textarea id="email-body" rows="4" oninput="updatePreview();saveStateDebounced();"></textarea>
+        </div>
+
+        <div class="inbox-preview" style="margin-top:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:800;margin-bottom:5px;border-bottom:1px solid #cbd5e1;padding-bottom:4px;">
+            <span id="preview-subject" style="color:#1a0f2e;"></span>
+            <span id="preview-priority-tag" style="background:#fee2e2;color:#b91c1c;padding:1px 6px;border-radius:5px;font-size:10px;">أولوية قصوى ❗</span>
+          </div>
+          <div style="font-size:10.5px;color:#475569;margin-bottom:5px;">
+            من: <strong id="preview-from"></strong> | إلى: <span id="preview-to-sample"></span>
+          </div>
+          <div style="background:#fff;border:1px solid #cbd5e1;border-radius:9px;overflow:hidden;">
+            <div style="background:#1a0f2e;color:#f6d876;padding:6px 10px;font-size:11px;font-weight:800;display:flex;justify-content:space-between;">
+              <span>مبادرة PARAMIND | قسم التدريب والورش</span>
+              <span id="preview-official-stamp" style="background:#d4af37;color:#1a0f2e;padding:1px 6px;border-radius:4px;font-size:9.5px;">دعوة رسمية عاجلة</span>
+            </div>
+            <div id="preview-body-rendered" style="padding:9px;font-size:11px;line-height:1.65;white-space:pre-line;color:#1e293b;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Dispatch Engine & Handoff Export -->
+    <section class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+        <div>
+          <h2 class="gold-text" style="margin:0;font-size:16px;">4. محرك الإرسال الجماعي وقائمة التسليم للتنسيق</h2>
+          <p style="margin:2px 0 0;font-size:11.5px;color:var(--text-muted);">كل 5 رسائل وعند الانتهاء تتزامن النتائج تلقائياً مع Google Sheets</p>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          <select id="send-delay-ms" onchange="saveState(true)" style="width:auto;padding:7px 9px;font-size:11.5px;">
+            <option value="250">سرعة قياسية (0.25ث)</option>
+            <option value="1000" selected>سرعة آمنة (1ث)</option>
+            <option value="2000">حماية قصوى (2ث)</option>
+          </select>
+          <button class="btn-outline" onclick="sendTestEmail()">🧪 إرسال تجريبي</button>
+          <button id="btn-start-dispatch" class="btn-emerald" onclick="startBatchDispatch()">🚀 بدء الإرسال</button>
+          <button id="btn-pause-dispatch" class="btn-gold hidden" onclick="togglePauseDispatch()">إيقاف مؤقت</button>
+        </div>
+      </div>
+
+      <div style="background:rgba(12,5,24,0.6);padding:10px;border-radius:11px;border:1px solid rgba(212,175,55,0.2);">
+        <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:700;">
+          <span id="dispatch-status-text">جاهز للبدء</span>
+          <span id="dispatch-progress-percent" style="color:#f6d876;">0%</span>
+        </div>
+        <div class="progress-bar"><div id="dispatch-progress-bar" class="progress-fill"></div></div>
+        <div id="activity-log-box" class="ticker hidden"></div>
+      </div>
+
+      <div style="margin-top:14px;" class="tab-row">
+        <button id="tab-btn-sent" class="tab-btn active-ok" onclick="switchReportTab('sent')">تم الإرسال (<span id="tab-count-sent">0</span>)</button>
+        <button id="tab-btn-handoff" class="tab-btn" onclick="switchReportTab('handoff')">📤 التسليم للتنسيق (<span id="tab-count-handoff">0</span>)</button>
+        <button id="tab-btn-failed" class="tab-btn" onclick="switchReportTab('failed')">متعطل (<span id="tab-count-failed">0</span>)</button>
+        <input type="text" id="report-search" oninput="renderReportTables()" placeholder="🔍 بحث بالاسم أو الرقم..." style="max-width:230px;margin-right:auto;" />
+      </div>
+
+      <div id="tab-panel-sent">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>#</th><th>الاسم</th><th>البريد الإلكتروني</th><th>الهاتف</th><th>الحساب المُرسِل</th><th>الوقت</th></tr></thead>
+            <tbody id="tbody-sent"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="tab-panel-handoff" class="hidden">
+        <div class="handoff-banner">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+            <div>
+              <strong style="font-size:13.5px;color:#fcd34d;display:block;">📦 حزمة التسليم لفريق التنسيق (بدون إيميل + إيميلات متعطلة)</strong>
+              <span style="font-size:11.5px;color:#e2e8f0;">مقسّمة تلقائياً إلى دفعات من 5 أرقام وجاهزة للتحميل أو النسخ المباشر.</span>
+            </div>
+            <select id="handoff-filter" onchange="renderReportTables()" style="width:auto;padding:5px 9px;font-size:11.5px;">
+              <option value="all">الكل المتبقي</option>
+              <option value="noemail">بدون إيميل فقط</option>
+              <option value="failed">إيميلات متعطلة فقط</option>
+            </select>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn-gold" onclick="exportHandoffExcel()">📥 Excel للتسليم (دفعات 5)</button>
+            <button class="btn-emerald" onclick="exportHandoffVCF()">📇 جهات اتصال للجوال (.vcf)</button>
+            <button class="btn-blue" onclick="copyHandoffForTeam()">📋 نسخ لقروب التنسيق</button>
+            <button class="btn-outline" onclick="exportHandoffTXT()">📄 ملف نصي (.txt)</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>#</th><th>الاسم</th><th>الهاتف</th><th>الدولي</th><th>السبب</th><th>الدفعة</th><th>إجراء</th></tr></thead>
+            <tbody id="tbody-handoff"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="tab-panel-failed" class="hidden">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;background:rgba(239,68,68,0.12);border:1px solid #ef4444;padding:8px 12px;border-radius:10px;margin-bottom:8px;">
+          <span style="font-size:11.5px;">مضافة تلقائياً في تبويب <strong>«التسليم للتنسيق»</strong>، أو يمكنك تصحيح البريد وإعادة المحاولة:</span>
+          <button class="btn-danger" onclick="retryAllFailed()">🔄 إعادة محاولة الصالحة</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>#</th><th>الاسم</th><th>البريد المتعطل</th><th>الهاتف</th><th>السبب</th><th>إجراء</th></tr></thead>
+            <tbody id="tbody-failed"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal: Add / Edit Account -->
+  <div id="modal-account" class="modal-bg hidden">
+    <div class="card" style="max-width:460px;width:100%;">
+      <h3 id="modal-acc-title" class="gold-text" style="margin-top:0;">إضافة / تعديل حساب بريد</h3>
+      <form onsubmit="handleSaveAccount(event)" style="display:grid;gap:9px;">
+        <input type="hidden" id="edit-acc-id" value="" />
+        <div><label>تسمية الحساب *</label><input type="text" id="acc-label" required placeholder="الحساب الرسمي الرئيسي" /></div>
+        <div><label>البريد الإلكتروني *</label><input type="email" id="acc-email" required dir="ltr" placeholder="paramind.workshops@gmail.com" /></div>
+        <div class="grid-2">
+          <div><label>الحد اليومي</label><input type="number" id="acc-limit" value="95" min="1" required /></div>
+          <div><label>الحالة</label><select id="acc-status"><option value="backup">احتياطي</option><option value="active">نشط رئيسي</option></select></div>
+        </div>
+        <div><label>رابط Google Apps Script (/exec)</label><input type="url" id="acc-webhook" dir="ltr" placeholder="https://script.google.com/macros/s/.../exec" /></div>
+        <div>
+          <label>المفتاح السري (PARAMIND_API_SECRET)</label>
+          <input type="password" id="acc-secret" dir="ltr" autocomplete="off" placeholder="مطابق للقيمة في Script Properties" />
+          <div style="font-size:10.5px;color:#c2b6d9;margin-top:3px;">يُحفظ على هذا الجهاز فقط ولا يُرفع إلى Google Sheets حفاظاً على الأمان.</div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px;">
+          <button type="button" class="btn-outline" onclick="closeModal('modal-account')">إلغاء</button>
+          <button type="submit" class="btn-gold">حفظ ومزامنة</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: iOS Install Guide -->
+  <div id="modal-ios-install" class="modal-bg hidden">
+    <div class="card" style="max-width:420px;width:100%;text-align:center;">
+      <h3 class="gold-text" style="margin-top:0;">📱 تثبيت التطبيق على الآيفون (Safari)</h3>
+      <ol style="text-align:right;font-size:13px;line-height:1.9;color:#e2e8f0;padding-right:18px;">
+        <li>افتح رابط الموقع في متصفح <strong>Safari</strong> على الآيفون.</li>
+        <li>اضغط على أيقونة <strong>المشاركة (Share ⬆️)</strong> في شريط المتصفح السفلي.</li>
+        <li>مرّر للأسفل واختر <strong>«إضافة إلى الشاشة الرئيسية» (Add to Home Screen)</strong>.</li>
+        <li>اضغط <strong>«إضافة» (Add)</strong> — سيعمل التطبيق مستقلاً ويتحدث تلقائياً عند أي تعديل!</li>
+      </ol>
+      <button class="btn-gold" onclick="closeModal('modal-ios-install')">تم، فهمت</button>
+    </div>
+  </div>
+
+  <!-- Modal: Apps Script Code -->
+  <div id="modal-apps-script" class="modal-bg hidden">
+    <div class="card" style="max-width:660px;width:100%;max-height:88vh;overflow-y:auto;">
+      <h3 class="gold-text" style="margin-top:0;">كود Apps Script المؤمّن للإرسال والمزامنة مع Google Sheets</h3>
+      <ol style="font-size:12px;color:#e2e8f0;line-height:1.8;padding-right:18px;margin-top:0;">
+        <li>الصق الكود في مشروع Apps Script وانشره كـ <strong>Web App</strong> بصلاحية <strong>Anyone</strong>.</li>
+        <li>افتح <strong>Project Settings → Script Properties</strong> وأضف خاصية باسم <code>PARAMIND_API_SECRET</code> بقيمة سرية قوية (8 أحرف على الأقل).</li>
+        <li>أدخل رابط <code>/exec</code> ونفس القيمة السرية في نافذة «ربط» للحساب داخل التطبيق (مرة واحدة على كل جهاز موثوق).</li>
+      </ol>
+      <pre id="apps-script-code" dir="ltr" style="background:#0b0416;color:#6ee7b7;padding:11px;border-radius:10px;overflow-x:auto;font-size:11px;text-align:left;">var ALLOWED_ACTIONS = {
+  checkQuota: true,
+  syncSave: true,
+  syncLoad: true,
+  sendInvite: true
+};
+
+var CHUNK_PREFIX = 'PM:';
+var CHUNK_SIZE = 40000;
+var MAX_CHUNKS = 50;
+
+function doGet() {
+  // لا يكشف البريد الإلكتروني أو أي بيانات داخلية بدون مصادقة
+  return jsonOut({ ok: true, service: 'PARAMIND_DISPATCH' });
+}
+
+function doPost(e) {
+  var lock = null;
+  try {
+    var rawContents = (e &amp;&amp; e.postData &amp;&amp; e.postData.contents) ? e.postData.contents : '';
+    if (!rawContents || rawContents.length &gt; 2100000) {
+      return jsonOut({ ok: false, error: 'حجم الطلب غير صالح أو فارغ.' });
+    }
+
+    var data = JSON.parse(rawContents);
+    if (!data || typeof data !== 'object' || Array.isArray(data)) {
+      return jsonOut({ ok: false, error: 'صيغة الطلب غير صالحة.' });
+    }
+
+    var expectedSecret = PropertiesService.getScriptProperties().getProperty('PARAMIND_API_SECRET') || '';
+    if (!expectedSecret || expectedSecret.length &lt; 8) {
+      return jsonOut({
+        ok: false,
+        unauthorized: true,
+        error: 'الخادم غير مهيأ: أضف PARAMIND_API_SECRET (8 أحرف على الأقل) في Script Properties.'
+      });
+    }
+
+    var providedSecret = typeof data.secret === 'string' ? data.secret : '';
+    if (!safeEqual_(providedSecret, expectedSecret)) {
+      return jsonOut({
+        ok: false,
+        unauthorized: true,
+        error: 'غير مصرح: مفتاح API_SECRET مفقود أو غير مطابق.'
+      });
+    }
+
+    var action = String(data.action || '').trim();
+    if (!ALLOWED_ACTIONS[action]) {
+      return jsonOut({ ok: false, error: 'عملية غير مسموح بها: ' + action });
+    }
+
+    var acc = Session.getEffectiveUser().getEmail() || 'Google Account';
+
+    if (action === 'checkQuota') {
+      return jsonOut({ ok: true, account: acc, quota: MailApp.getRemainingDailyQuota() });
+    }
+
+    if (action === 'syncSave') {
+      lock = LockService.getScriptLock();
+      if (!lock.tryLock(10000)) {
+        return jsonOut({ ok: false, error: 'الخادم مشغول بحفظ آخر، حاول بعد لحظة.' });
+      }
+
+      var payload = (data.payload &amp;&amp; typeof data.payload === 'object' &amp;&amp; !Array.isArray(data.payload))
+        ? data.payload
+        : {};
+      var serialized = JSON.stringify(payload);
+      var chunks = [];
+      for (var i = 0; i &lt; serialized.length; i += CHUNK_SIZE) {
+        chunks.push([CHUNK_PREFIX + serialized.substring(i, i + CHUNK_SIZE)]);
+      }
+      if (!chunks.length) chunks.push([CHUNK_PREFIX + '{}']);
+      if (chunks.length &gt; MAX_CHUNKS) {
+        return jsonOut({ ok: false, error: 'حجم البيانات كبير جداً للمزامنة داخل Google Sheets.' });
+      }
+
+      var ss = getOrCreateParamindDB_();
+      var sheet = ss.getSheetByName('Paramind_Sync_State') || ss.insertSheet('Paramind_Sync_State');
+      var now = new Date();
+      var nowMs = now.getTime();
+      var nowIso = now.toISOString();
+      var nowLabel = now.toLocaleString('ar-JO');
+
+      sheet.getRange('A1:E1').setValues([[
+        'آخر تحديث (نص)',
+        'بواسطة',
+        'حزمة البيانات (JSON)',
+        'طابع ISO',
+        'طابع ms'
+      ]]);
+      sheet.getRange('A2:B2').setValues([[nowLabel, acc]]);
+      sheet.getRange('D2:E2').setValues([[nowIso, nowMs]]);
+
+      var prevLast = sheet.getLastRow();
+      sheet.getRange(2, 3, chunks.length, 1).setValues(chunks);
+      if (prevLast &gt; chunks.length + 1) {
+        sheet.getRange(chunks.length + 2, 3, prevLast - (chunks.length + 1), 1).clearContent();
+      }
+
+      return jsonOut({
+        ok: true,
+        dbUrl: ss.getUrl(),
+        updatedAt: nowLabel,
+        updatedAtIso: nowIso,
+        updatedAtMs: nowMs
+      });
+    }
+
+    if (action === 'syncLoad') {
+      var ssLoad = getOrCreateParamindDB_();
+      var sheetLoad = ssLoad.getSheetByName('Paramind_Sync_State');
+      if (!sheetLoad || sheetLoad.getLastRow() &lt; 2) {
+        return jsonOut({ ok: true, empty: true, dbUrl: ssLoad.getUrl(), updatedAtMs: 0 });
+      }
+
+      var lastRow = sheetLoad.getLastRow();
+      var colVals = sheetLoad.getRange(2, 3, lastRow - 1, 1).getValues();
+      var joined = '';
+      for (var r = 0; r &lt; colVals.length; r++) {
+        var cell = colVals[r][0];
+        if (cell === '' || cell === null) continue;
+        var str = String(cell);
+        if (str.indexOf(CHUNK_PREFIX) === 0) {
+          str = str.substring(CHUNK_PREFIX.length);
+        }
+        joined += str;
+      }
+
+      if (!joined) {
+        return jsonOut({ ok: true, empty: true, dbUrl: ssLoad.getUrl(), updatedAtMs: 0 });
+      }
+
+      var metaRow = sheetLoad.getRange('A2:E2').getValues()[0];
+      var labelVal = String(metaRow[0] || '');
+      var isoVal = String(metaRow[3] || '');
+      var msRaw = Number(metaRow[4]);
+      var msVal = isFinite(msRaw) &amp;&amp; msRaw &gt; 0 ? msRaw : (isoVal ? (Date.parse(isoVal) || 0) : 0);
+
+      return jsonOut({
+        ok: true,
+        empty: false,
+        payload: JSON.parse(joined),
+        updatedAt: labelVal,
+        updatedAtIso: isoVal,
+        updatedAtMs: msVal,
+        dbUrl: ssLoad.getUrl()
+      });
+    }
+
+    // sendInvite
+    var toEmail = String(data.to || '').trim();
+    if (!isValidEmail_(toEmail)) {
+      return jsonOut({ ok: false, error: 'عنوان البريد الإلكتروني غير صالح.' });
+    }
+
+    var subject = String(data.subject || 'دعوة PARAMIND').slice(0, 300);
+    var plainBody = String(data.plainBody || '').slice(0, 20000);
+    var htmlBody = String(data.htmlBody || '').slice(0, 60000);
+    var senderName = String(data.senderName || 'مبادرة PARAMIND | قسم التدريب والورش').slice(0, 120);
+
+    var left = MailApp.getRemainingDailyQuota();
+    if (left &lt;= 0) {
+      return jsonOut({ ok: false, quotaExceeded: true, account: acc, error: 'Daily limit exceeded' });
+    }
+
+    GmailApp.sendEmail(toEmail, subject, plainBody, {
+      name: senderName,
+      htmlBody: htmlBody
+    });
+
+    return jsonOut({ ok: true, status: 'sent', account: acc, remaining: Math.max(0, left - 1) });
+  } catch (err) {
+    var msg = err ? err.toString() : 'Unknown error';
+    var isLim = /limit|quota/i.test(msg);
+    return jsonOut({ ok: false, quotaExceeded: isLim, error: msg });
+  } finally {
+    if (lock) {
+      try { lock.releaseLock(); } catch (e) {}
+    }
+  }
+}
+
+function safeEqual_(a, b) {
+  var s1 = String(a || '');
+  var s2 = String(b || '');
+  var maxLen = Math.max(s1.length, s2.length);
+  var diff = s1.length ^ s2.length;
+  for (var i = 0; i &lt; maxLen; i++) {
+    var c1 = i &lt; s1.length ? s1.charCodeAt(i) : 0;
+    var c2 = i &lt; s2.length ? s2.charCodeAt(i) : 0;
+    diff |= c1 ^ c2;
+  }
+  return diff === 0;
+}
+
+function isValidEmail_(email) {
+  if (!email || /\s/.test(email) || email.indexOf('..') !== -1) return false;
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
+}
+
+function getOrCreateParamindDB_() {
+  var props = PropertiesService.getScriptProperties();
+  var fileId = props.getProperty('PARAMIND_DB_ID');
+  if (fileId) {
+    try { return SpreadsheetApp.openById(fileId); } catch (e) {}
+  }
+  var ss = SpreadsheetApp.create('PARAMIND_Database_AutoSync');
+  props.setProperty('PARAMIND_DB_ID', ss.getId());
+  return ss;
+}
+
+function jsonOut(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}</pre>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px;">
+        <button class="btn-gold" onclick="copyAppsScriptCode()">📋 نسخ الكود</button>
+        <button class="btn-outline" onclick="closeModal('modal-apps-script')">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Reset -->
+  <div id="modal-reset" class="modal-bg hidden">
+    <div class="card" style="max-width:420px;width:100%;text-align:center;">
+      <h3 class="gold-text" style="margin-top:0;">تصفير البيانات</h3>
+      <p style="font-size:12px;color:var(--text-muted);">اختر بدء ورشة جديدة (مع إبقاء الحسابات والربط السحابي) أو إعادة الضبط الكاملة:</p>
+      <div style="display:grid;gap:8px;margin-top:10px;">
+        <button class="btn-gold" onclick="clearParticipantsOnly()">🧹 مسح المشاركين فقط (ورشة جديدة)</button>
+        <button class="btn-danger" onclick="confirmFactoryReset()">⚠️ مسح الكل وإرجاع الافتراضي</button>
+        <button class="btn-outline" onclick="closeModal('modal-reset')">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'paramind_pwa_cloud_v5';
+    const SECRETS_KEY = 'paramind_account_secrets_v1';
+    const SENDER_DISPLAY_NAME = 'مبادرة PARAMIND | قسم التدريب والورش';
+
+    const DEFAULT_ACCOUNTS = [
+      { id: 'acc-1', label: 'الحساب الرسمي الرئيسي (والداتا بيس)', email: 'paramind.workshops@gmail.com', limit: 95, sentCount: 0, status: 'active', webhookUrl: '', statusReason: '' },
+      { id: 'acc-2', label: 'الحساب الاحتياطي الأول (التنسيق)', email: 'coord.paramind@gmail.com', limit: 95, sentCount: 0, status: 'backup', webhookUrl: '', statusReason: '' },
+      { id: 'acc-3', label: 'الحساب الاحتياطي الثاني (الدعم)', email: 'support.paramind@gmail.com', limit: 95, sentCount: 0, status: 'backup', webhookUrl: '', statusReason: '' }
+    ];
+
+    const defaultBodyText = `تحية طيبة {الاسم}،
+
+يسعدنا تأكيد قبول تسجيلك في ورشة «{الورشة}» المقدمة من مبادرة PARAMIND عبر منصة «نحنُ».
+الموعد: {الموعد} | التقديم: {المدرب}
+
+يرجى الانضمام الفوري إلى مجموعة الواتساب الرسمية الخاصة بالورشة عبر الرابط التالي:
+{الرابط}
+
+ملاحظة هامة: الانضمام للمجموعة ضروري لتأكيد حضورك واستلام الشهادة المعتمدة.`;
+
+    function createDefaultState() {
+      return {
+        accounts: JSON.parse(JSON.stringify(DEFAULT_ACCOUNTS)),
+        autoFailover: true,
+        highPriority: true,
+        sendDelayMs: 1000,
+        workshopTitle: 'القيادة الموقفية والذكاء العاطفي',
+        wsTime: 'السبت القادم - الساعة 8:00 مساءً عبر Zoom',
+        wsTrainer: 'فريق التدريب المعتمد - PARAMIND',
+        whatsappLink: 'https://chat.whatsapp.com/ParamindOfficialGroup2026',
+        emailSubject: '[هام وعاجل] رابط الانضمام لمجموعة ورشة: القيادة الموقفية والذكاء العاطفي - مبادرة PARAMIND',
+        subjectManuallyEdited: false,
+        emailBody: defaultBodyText,
+        participants: [],
+        duplicatesRemoved: 0,
+        activeTab: 'sent',
+        cloudDbUrl: '',
+        lastModifiedAt: 0,
+        lastSyncedAt: 0
+      };
+    }
+
+    let state = createDefaultState();
+
+    // تبقى البيانات الخام في الذاكرة فقط أثناء الجلسة لتجنب ثقل localStorage
+    let rawSheetRows = [];
+    let sheetHeaders = [];
+
+    let isDispatching = false;
+    let isPaused = false;
+    let isQueueStepRunning = false;
+    let isRealDispatchMode = false;
+    let dispatchTimer = null;
+    let sentSinceLastSync = 0;
+
+    let deferredInstallPrompt = null;
+    let cloudSyncTimer = null;
+    let localSaveTimer = null;
+    let initialCloudPullDone = false;
+    let isCloudSyncing = false;
+    let pendingCloudPush = false;
+    let hasSyncConflict = false;
+
+    // 1. Register Service Worker for Auto-Updating PWA
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').then((reg) => {
+          reg.update();
+          reg.addEventListener('updatefound', () => {
+            const newWorker = reg.installing;
+            if (newWorker) {
+              newWorker.addEventListener('statechange', () => {
+                if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                  showToast('✨ تم تحديث التطبيق تلقائياً بأحدث نسخة من الموقع!');
+                }
+              });
+            }
+          });
+        }).catch(() => {});
+      });
+    }
+
+    // 2. Capture Mobile Install Prompt (Android / Desktop)
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      document.getElementById('btn-install-app').classList.remove('hidden');
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      document.getElementById('btn-install-app').classList.add('hidden');
+      showToast('🎉 تم تثبيت تطبيق PARAMIND على جهازك بنجاح!');
+    });
+
+    async function installPWA() {
+      if (!deferredInstallPrompt) {
+        openModal('modal-ios-install');
+        return;
+      }
+      deferredInstallPrompt.prompt();
+      const { outcome } = await deferredInstallPrompt.userChoice;
+      if (outcome === 'accepted') {
+        document.getElementById('btn-install-app').classList.add('hidden');
+      }
+      deferredInstallPrompt = null;
+    }
+
+    // 3. Local-Only Secrets Storage (never synced to Google Sheets)
+    function readSecretsMap() {
+      try {
+        const raw = localStorage.getItem(SECRETS_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) ? parsed : {};
+      } catch (e) {
+        return {};
+      }
+    }
+    function writeSecretsMap(map) {
+      try { localStorage.setItem(SECRETS_KEY, JSON.stringify(map)); } catch (e) {}
+    }
+    function getAccountSecret(accId) {
+      const map = readSecretsMap();
+      return typeof map[accId] === 'string' ? map[accId] : '';
+    }
+    function setAccountSecret(accId, secret) {
+      const map = readSecretsMap();
+      const clean = String(secret || '').trim();
+      if (clean) map[accId] = clean;
+      else delete map[accId];
+      writeSecretsMap(map);
+    }
+    function deleteAccountSecret(accId) {
+      const map = readSecretsMap();
+      if (accId in map) {
+        delete map[accId];
+        writeSecretsMap(map);
+      }
+    }
+    function clearAllSecrets() {
+      try { localStorage.removeItem(SECRETS_KEY); } catch (e) {}
+    }
+
+    // 4. Helpers
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+    }
+    function normalizeDigits(raw) {
+      return String(raw || '')
+        .replace(/[\u0660-\u0669]/g, (c) => String(c.charCodeAt(0) - 0x0660))
+        .replace(/[\u06F0-\u06F9]/g, (c) => String(c.charCodeAt(0) - 0x06F0));
+    }
+    function digitsOnly(raw) {
+      return normalizeDigits(raw).replace(/\D/g, '');
+    }
+    function stripIntlPrefix(raw) {
+      let d = digitsOnly(raw);
+      if (!d) return '';
+      if (d.startsWith('00')) d = d.slice(2);
+      if (d.startsWith('96207') && d.length === 13) d = '962' + d.slice(4);
+      return d;
+    }
+    function sanitizeHttpUrl(raw) {
+      const s = String(raw || '').trim();
+      if (!s) return '';
+      try {
+        const u = new URL(s);
+        return (u.protocol === 'https:' || u.protocol === 'http:') ? u.href : '';
+      } catch (e) {
+        return '';
+      }
+    }
+    function isValidEmailSyntax(em) {
+      if (!em || typeof em !== 'string' || /\s/.test(em)) return false;
+      if (em.indexOf('..') !== -1) return false;
+      return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em);
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = 'toast-item';
+      const span = document.createElement('span');
+      span.textContent = String(msg || '');
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.style.cssText = 'background:none;border:none;color:#f6d876;font-weight:bold;cursor:pointer;';
+      btn.textContent = '✕';
+      btn.onclick = () => el.remove();
+      el.appendChild(span);
+      el.appendChild(btn);
+      box.appendChild(el);
+      setTimeout(() => { if (el.parentElement) el.remove(); }, 4500);
+    }
+
+    function copyTextToClipboard(text, msg) {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(() => showToast(msg || 'تم النسخ')).catch(() => fallbackCopy(text, msg));
+      } else fallbackCopy(text, msg);
+    }
+    function fallbackCopy(text, msg) {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); showToast(msg || 'تم النسخ'); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    function triggerFileDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+    function copyAppsScriptCode() { copyTextToClipboard(document.getElementById('apps-script-code').textContent, 'تم نسخ كود Apps Script!'); }
+
+    document.addEventListener('click', (e) => {
+      if (e.target && e.target.classList && e.target.classList.contains('modal-bg')) {
+        e.target.classList.add('hidden');
+      }
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        document.querySelectorAll('.modal-bg:not(.hidden)').forEach(m => m.classList.add('hidden'));
+      }
+    });
+
+    // 5. Unified CORS-safe Apps Script POST helper with timeout & API_SECRET
+    async function gasPost(url, bodyObj, options = {}) {
+      const cleanUrl = sanitizeHttpUrl(url);
+      if (!cleanUrl) throw new Error('رابط /exec غير صالح');
+
+      const timeoutMs = typeof options.timeoutMs === 'number' ? options.timeoutMs : 25000;
+      const secret = typeof options.secret === 'string' ? options.secret.trim() : '';
+      const payloadToSend = Object.assign({}, bodyObj, secret ? { secret } : {});
+
+      const controller = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+      const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+      try {
+        const res = await fetch(cleanUrl, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payloadToSend),
+          signal: controller ? controller.signal : undefined
+        });
+        const rawText = await res.text();
+        let json;
+        try {
+          json = JSON.parse(rawText);
+        } catch (parseErr) {
+          throw new Error('لم يرجع الرابط JSON (تأكد أن الصلاحية Anyone وأن الرابط ينتهي بـ /exec)');
+        }
+        if (!json || typeof json !== 'object') {
+          throw new Error('استجابة فارغة من الخادم');
+        }
+        return json;
+      } catch (err) {
+        if (err && err.name === 'AbortError') {
+          throw new Error('انتهت مهلة الاتصال بالخادم');
+        }
+        throw err;
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
+    }
+
+    // 6. Cloud Auto-Sync Engine with timestamp-based conflict protection
+    function getPrimaryCloudAccount() {
+      return state.accounts.find(a => Boolean(sanitizeHttpUrl(a.webhookUrl))) || null;
+    }
+    function hasAnyLinkedAccount() {
+      return Boolean(getPrimaryCloudAccount());
+    }
+
+    function updateCloudBadge(status, text) {
+      const dot = document.getElementById('cloud-sync-dot');
+      const txt = document.getElementById('cloud-sync-text');
+      const link = document.getElementById('cloud-sheet-link');
+      txt.textContent = text;
+      if (status === 'ok') { dot.className = 'badge b-ok'; dot.textContent = '☁️ متزامن سحابياً'; }
+      else if (status === 'syncing') { dot.className = 'badge b-warn'; dot.textContent = '⏳ جاري المزامنة...'; }
+      else if (status === 'warn') { dot.className = 'badge b-warn'; dot.textContent = '⚠️ تعديلات محلية'; }
+      else if (status === 'offline') { dot.className = 'badge b-gold'; dot.textContent = '💾 حفظ محلي'; }
+      else { dot.className = 'badge b-err'; dot.textContent = '⚠️ تعذر المزامنة'; }
+
+      const safeDbUrl = sanitizeHttpUrl(state.cloudDbUrl);
+      if (safeDbUrl) {
+        link.href = safeDbUrl;
+        link.classList.remove('hidden');
+      } else {
+        link.classList.add('hidden');
+      }
+    }
+
+    function buildSyncPayload() {
+      // ملاحظة: المفاتيح السرية غير مدرجة في الحزمة إطلاقاً
+      return {
+        accounts: state.accounts,
+        autoFailover: state.autoFailover,
+        highPriority: state.highPriority,
+        sendDelayMs: state.sendDelayMs,
+        workshopTitle: state.workshopTitle,
+        wsTime: state.wsTime,
+        wsTrainer: state.wsTrainer,
+        whatsappLink: state.whatsappLink,
+        emailSubject: state.emailSubject,
+        subjectManuallyEdited: state.subjectManuallyEdited,
+        emailBody: state.emailBody,
+        participants: state.participants,
+        duplicatesRemoved: state.duplicatesRemoved
+      };
+    }
+
+    function scheduleAutoCloudSync() {
+      if (hasSyncConflict) return;
+      clearTimeout(cloudSyncTimer);
+      cloudSyncTimer = setTimeout(() => { syncPushToCloud(false); }, 1800);
+    }
+
+    function persistLocalOnly() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast('⚠️ مساحة التخزين المحلية ممتلئة؛ استخدم الحفظ السحابي');
+      }
+    }
+
+    function manualCloudSave() {
+      saveState(false);
+      syncPushToCloud(true);
+    }
+
+    async function syncPushToCloud(manual) {
+      const primary = getPrimaryCloudAccount();
+      const url = primary ? sanitizeHttpUrl(primary.webhookUrl) : '';
+      if (!url) {
+        updateCloudBadge('offline', 'أضف رابط /exec والمفتاح السري في الحساب الرئيسي لتفعيل المزامنة السحابية');
+        if (manual) showToast('ℹ️ اربط رابط /exec في الحساب الرئيسي أولاً لتفعيل الداتا بيس السحابية');
+        return;
+      }
+      if (!manual && (!initialCloudPullDone || hasSyncConflict)) return;
+      if (isCloudSyncing) {
+        pendingCloudPush = true;
+        return;
+      }
+
+      const pushingModAt = Number(state.lastModifiedAt) || Date.now();
+      isCloudSyncing = true;
+      updateCloudBadge('syncing', 'جاري حفظ ومزامنة البيانات مع Google Sheets...');
+      try {
+        const json = await gasPost(
+          url,
+          { action: 'syncSave', payload: buildSyncPayload() },
+          { timeoutMs: 30000, secret: getAccountSecret(primary.id) }
+        );
+        if (json.ok) {
+          hasSyncConflict = false;
+          if (json.dbUrl) state.cloudDbUrl = json.dbUrl;
+          const serverMs = Number(json.updatedAtMs) || Date.now();
+          state.lastSyncedAt = serverMs;
+          if ((Number(state.lastModifiedAt) || 0) <= pushingModAt) {
+            state.lastModifiedAt = serverMs;
+          } else {
+            pendingCloudPush = true;
+          }
+          persistLocalOnly();
+          updateCloudBadge('ok', `تمت المزامنة السحابية بنجاح (${new Date(serverMs).toLocaleTimeString('ar-EG')})`);
+          if (manual) showToast('☁️ تم حفظ ومزامنة جميع البيانات على السحابة!');
+        } else if (json.unauthorized) {
+          updateCloudBadge('err', 'رفض المصادقة: تحقق من مطابقة API_SECRET في الحساب وApps Script');
+          if (manual) showToast('🔐 مفتاح API_SECRET غير صحيح أو غير مضبوط في السكربت');
+        } else {
+          updateCloudBadge('err', 'فشلت المزامنة: ' + (json.error || 'خطأ غير معروف'));
+        }
+      } catch (e) {
+        updateCloudBadge('err', 'تعذر الاتصال بالداتا بيس: ' + (e.message || 'خطأ شبكة'));
+      } finally {
+        isCloudSyncing = false;
+        if (pendingCloudPush && !hasSyncConflict) {
+          pendingCloudPush = false;
+          scheduleAutoCloudSync();
+        }
+      }
+    }
+
+    async function syncPullFromCloud(manual) {
+      const primary = getPrimaryCloudAccount();
+      const url = primary ? sanitizeHttpUrl(primary.webhookUrl) : '';
+      if (!url) {
+        initialCloudPullDone = true;
+        if (manual) showToast('ℹ️ اربط رابط /exec في الحساب الرئيسي أولاً لسحب البيانات من السحابة');
+        return;
+      }
+
+      updateCloudBadge('syncing', 'جاري جلب أحدث بيانات من السحابة...');
+      try {
+        const json = await gasPost(
+          url,
+          { action: 'syncLoad' },
+          { timeoutMs: 30000, secret: getAccountSecret(primary.id) }
+        );
+        if (json.ok) {
+          if (json.dbUrl) state.cloudDbUrl = json.dbUrl;
+          const localMod = Number(state.lastModifiedAt) || 0;
+          const localSynced = Number(state.lastSyncedAt) || 0;
+          const hasUnsyncedLocal = localMod > localSynced;
+          const isFreshEmptyDevice = state.participants.length === 0 && localMod === 0;
+
+          if (!json.empty && json.payload && typeof json.payload === 'object') {
+            const remoteMs = Number(json.updatedAtMs) || 0;
+
+            if (!isFreshEmptyDevice && hasUnsyncedLocal) {
+              if (!manual) {
+                if (remoteMs > 0 && remoteMs !== localSynced) {
+                  hasSyncConflict = true;
+                  updateCloudBadge('warn', 'يوجد تعارض: لديك تعديلات محلية والسحابة محدّثة أيضاً — اختر "سحب" أو "حفظ سحابي الآن"');
+                  showToast('⚠️ توجد تعديلات محلية غير متزامنة — لم يتم استبدالها تلقائياً');
+                } else {
+                  hasSyncConflict = false;
+                  updateCloudBadge('warn', 'لديك تعديلات محلية أحدث من السحابة — اضغط "حفظ سحابي الآن" لرفعها');
+                }
+                return;
+              } else {
+                const okReplace = confirm('لديك تعديلات محلية لم تُحفظ سحابياً بعد.\nهل تريد استبدالها بنسخة السحابة؟ (اضغط "إلغاء" للاحتفاظ بنسختك المحلية)');
+                if (!okReplace) {
+                  updateCloudBadge('warn', 'تم الاحتفاظ بالنسخة المحلية (تعديلات غير مرفوعة)');
+                  return;
+                }
+              }
+            }
+
+            const p = json.payload;
+            const mergedAccounts = (Array.isArray(p.accounts) && p.accounts.length) ? p.accounts : state.accounts;
+            const mergedParticipants = Array.isArray(p.participants) ? p.participants : state.participants;
+            const stamp = remoteMs || Date.now();
+            state = Object.assign({}, createDefaultState(), state, p, {
+              accounts: mergedAccounts,
+              participants: mergedParticipants,
+              lastModifiedAt: stamp,
+              lastSyncedAt: stamp
+            });
+            hasSyncConflict = false;
+            persistLocalOnly();
+            applyStateToUI(false);
+            updateCloudBadge('ok', `مُحدّث من السحابة (آخر تعديل: ${json.updatedAt || 'الآن'})`);
+            if (manual) showToast('☁️ تم جلب أحدث البيانات من السحابة بنجاح!');
+          } else {
+            hasSyncConflict = false;
+            updateCloudBadge('ok', 'الداتا بيس السحابية جاهزة وفارغة حالياً');
+            if (manual) showToast('الداتا بيس السحابية متصلة وجاهزة');
+          }
+        } else if (json.unauthorized) {
+          updateCloudBadge('err', 'رفض المصادقة: تحقق من مطابقة API_SECRET في الحساب وApps Script');
+          if (manual) showToast('🔐 مفتاح API_SECRET غير صحيح أو غير مضبوط في السكربت');
+        } else {
+          updateCloudBadge('err', 'تعذر السحب: ' + (json.error || 'خطأ غير معروف'));
+        }
+      } catch (e) {
+        updateCloudBadge('err', 'تعذر سحب البيانات: ' + (e.message || 'خطأ شبكة'));
+      } finally {
+        initialCloudPullDone = true;
+      }
+    }
+
+    function readInputsIntoState() {
+      state.autoFailover = document.getElementById('auto-failover-toggle').checked;
+      state.highPriority = document.getElementById('high-priority-toggle').checked;
+      state.sendDelayMs = parseInt(document.getElementById('send-delay-ms').value, 10) || 1000;
+      state.workshopTitle = document.getElementById('workshop-title').value;
+      state.wsTime = document.getElementById('ws-time').value;
+      state.wsTrainer = document.getElementById('ws-trainer').value;
+      state.whatsappLink = document.getElementById('whatsapp-link').value;
+      state.emailSubject = document.getElementById('email-subject').value;
+      state.emailBody = document.getElementById('email-body').value;
+    }
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && typeof parsed === 'object') {
+            state = Object.assign({}, createDefaultState(), parsed);
+            if (!Array.isArray(state.accounts) || !state.accounts.length) {
+              state.accounts = JSON.parse(JSON.stringify(DEFAULT_ACCOUNTS));
+            }
+            if (!Array.isArray(state.participants)) {
+              state.participants = [];
+            }
+            state.lastModifiedAt = Number(state.lastModifiedAt) || 0;
+            state.lastSyncedAt = Number(state.lastSyncedAt) || 0;
+          }
+        }
+      } catch (e) {
+        state = createDefaultState();
+      }
+      applyStateToUI(true);
+    }
+
+    function saveState(triggerCloud = true) {
+      readInputsIntoState();
+      state.lastModifiedAt = Date.now();
+      persistLocalOnly();
+      if (triggerCloud) scheduleAutoCloudSync();
+    }
+
+    function saveStateDebounced() {
+      clearTimeout(localSaveTimer);
+      localSaveTimer = setTimeout(() => { saveState(true); }, 300);
+    }
+
+    function applyStateToUI(autoPull) {
+      document.getElementById('auto-failover-toggle').checked = Boolean(state.autoFailover);
+      document.getElementById('high-priority-toggle').checked = Boolean(state.highPriority);
+      document.getElementById('send-delay-ms').value = String(state.sendDelayMs || 1000);
+      document.getElementById('workshop-title').value = state.workshopTitle || '';
+      document.getElementById('ws-time').value = state.wsTime || '';
+      document.getElementById('ws-trainer').value = state.wsTrainer || '';
+      document.getElementById('whatsapp-link').value = state.whatsappLink || '';
+      document.getElementById('email-subject').value = state.emailSubject || '';
+      document.getElementById('email-body').value = state.emailBody || '';
+      document.getElementById('dedupe-note').textContent = state.duplicatesRemoved ? `✓ تم استبعاد ${state.duplicatesRemoved} مكرر` : '';
+
+      renderAccounts();
+      updatePreview();
+      updateStatsAndTables();
+      switchReportTab(state.activeTab || 'sent');
+
+      if (autoPull) {
+        if (hasAnyLinkedAccount()) {
+          initialCloudPullDone = false;
+          syncPullFromCloud(false);
+        } else {
+          initialCloudPullDone = true;
+          updateCloudBadge('offline', 'أضف رابط /exec والمفتاح السري في الحساب الرئيسي لتفعيل المزامنة السحابية');
+        }
+      } else if (!hasAnyLinkedAccount()) {
+        updateCloudBadge('offline', 'أضف رابط /exec والمفتاح السري في الحساب الرئيسي لتفعيل المزامنة السحابية');
+      }
+    }
+
+    function stopDispatchInternal() {
+      isDispatching = false;
+      isPaused = false;
+      clearTimeout(dispatchTimer);
+      dispatchTimer = null;
+      document.getElementById('btn-start-dispatch').disabled = false;
+      const pauseBtn = document.getElementById('btn-pause-dispatch');
+      pauseBtn.classList.add('hidden');
+      pauseBtn.textContent = 'إيقاف مؤقت';
+    }
+
+    function stopDispatchForReason(reason) {
+      stopDispatchInternal();
+      const pendingLeft = state.participants.filter(p => p.category === 'valid' && p.dispatchStatus === 'pending').length;
+      const allV = state.participants.filter(p => p.category === 'valid').length;
+      const pct = allV ? Math.round(((allV - pendingLeft) / allV) * 100) : 0;
+      appendActivityLog(`⚠️ ${reason}`, 'warn');
+      updateProgressUI(pct, `توقف مؤقت (${pendingLeft} متبقٍ في الانتظار)`);
+      updateStatsAndTables();
+      saveState(true);
+      showToast('⚠️ ' + reason);
+    }
+
+    function clearParticipantsOnly() {
+      stopDispatchInternal();
+      state.participants = [];
+      rawSheetRows = [];
+      sheetHeaders = [];
+      state.duplicatesRemoved = 0;
+      state.activeTab = 'sent';
+      sentSinceLastSync = 0;
+      hasSyncConflict = false;
+      document.getElementById('loaded-file-badge').classList.add('hidden');
+      document.getElementById('column-mapper').classList.add('hidden');
+      document.getElementById('activity-log-box').classList.add('hidden');
+      document.getElementById('activity-log-box').innerHTML = '';
+      document.getElementById('report-search').value = '';
+      document.getElementById('handoff-filter').value = 'all';
+      document.getElementById('dedupe-note').textContent = '';
+      updateProgressUI(0, 'جاهز للبدء — تم تفريغ المشاركين');
+      applyStateToUI(false);
+      saveState(true);
+      closeModal('modal-reset');
+      showToast('🧹 تم مسح المشاركين ومزامنة السحابة');
+    }
+
+    function confirmFactoryReset() {
+      stopDispatchInternal();
+      clearTimeout(cloudSyncTimer);
+      clearTimeout(localSaveTimer);
+      localStorage.removeItem(STORAGE_KEY);
+      clearAllSecrets();
+      state = createDefaultState();
+      rawSheetRows = [];
+      sheetHeaders = [];
+      sentSinceLastSync = 0;
+      pendingCloudPush = false;
+      hasSyncConflict = false;
+      document.getElementById('loaded-file-badge').classList.add('hidden');
+      document.getElementById('column-mapper').classList.add('hidden');
+      document.getElementById('activity-log-box').classList.add('hidden');
+      document.getElementById('activity-log-box').innerHTML = '';
+      document.getElementById('report-search').value = '';
+      document.getElementById('handoff-filter').value = 'all';
+      document.getElementById('dedupe-note').textContent = '';
+      updateProgressUI(0, 'جاهز للبدء');
+      initialCloudPullDone = true;
+      applyStateToUI(false);
+      closeModal('modal-reset');
+      showToast('تمت إعادة الضبط الشاملة لجميع الإعدادات والبيانات');
+    }
+
+    function safeAccountLimit(acc) {
+      const n = Number(acc && acc.limit);
+      return Number.isFinite(n) && n >= 1 ? Math.floor(n) : 95;
+    }
+
+    function getActiveAccount() {
+      return state.accounts.find(a => a.status === 'active' && (Number(a.sentCount) || 0) < safeAccountLimit(a)) || null;
+    }
+
+    function performAutoFailover(reason, nextStatus = 'banned', requireLinked = false) {
+      const cur = state.accounts.find(a => a.status === 'active');
+      if (cur) {
+        cur.status = nextStatus;
+        cur.statusReason = reason || '';
+        const icon = nextStatus === 'limit' ? '🔋' : (nextStatus === 'banned' ? '⛔' : '⚠️');
+        appendActivityLog(`${icon} توقف الحساب (${cur.email}): ${reason}`, nextStatus === 'limit' ? 'warn' : 'err');
+      }
+      if (!state.autoFailover) { renderAccounts(); saveState(true); return null; }
+
+      const next = state.accounts.find(a =>
+        a.status === 'backup' &&
+        (Number(a.sentCount) || 0) < safeAccountLimit(a) &&
+        (!requireLinked || Boolean(sanitizeHttpUrl(a.webhookUrl)))
+      );
+      if (next) {
+        next.status = 'active';
+        next.statusReason = '';
+        appendActivityLog(`🔄 تبديل تلقائي فوري إلى: ${next.email}`, 'ok');
+        showToast(`🔄 تم التبديل تلقائياً إلى: ${next.email}`);
+        renderAccounts(); saveState(true); return next;
+      }
+
+      if (requireLinked) {
+        const hasUnlinkedBackup = state.accounts.some(a =>
+          a.status === 'backup' &&
+          (Number(a.sentCount) || 0) < safeAccountLimit(a) &&
+          !sanitizeHttpUrl(a.webhookUrl)
+        );
+        if (hasUnlinkedBackup) {
+          appendActivityLog('⚠️ تم تجاهل الحسابات الاحتياطية غير المربوطة برابط /exec لمنع التحويل الصامت للمحاكاة.', 'warn');
+        }
+      }
+
+      appendActivityLog('❌ لا توجد حسابات احتياطية متاحة!', 'err');
+      renderAccounts(); saveState(true); return null;
+    }
+
+    function simulateBanCurrentAccount() {
+      const a = getActiveAccount();
+      if (!a) { showToast('لا يوجد حساب نشط'); return; }
+      performAutoFailover('اختبار التبديل التلقائي', 'banned', hasAnyLinkedAccount());
+      updatePreview();
+    }
+
+    function restoreAllAccounts() {
+      state.accounts.forEach((a, i) => {
+        a.status = (i === 0) ? 'active' : 'backup';
+        a.sentCount = 0;
+        a.statusReason = '';
+        delete a.liveQuota;
+      });
+      renderAccounts(); updatePreview(); saveState(true);
+      showToast('✅ تم تنشيط جميع الحسابات');
+    }
+
+    function setAccountAsActive(id) {
+      const t = state.accounts.find(a => a.id === id);
+      if (!t) return;
+      state.accounts.forEach(a => { if (a.status === 'active') a.status = 'backup'; });
+      t.status = 'active';
+      t.statusReason = '';
+      if (hasAnyLinkedAccount() && !sanitizeHttpUrl(t.webhookUrl)) {
+        showToast('⚠️ هذا الحساب غير مربوط برابط /exec ولن يُستخدم في الإرسال الحقيقي حتى تربطه.');
+      }
+      renderAccounts(); updatePreview(); saveState(true);
+    }
+
+    function deleteAccount(id) {
+      if (state.accounts.length <= 1) { showToast('يجب بقاء حساب واحد على الأقل'); return; }
+      const wasAct = state.accounts.find(a => a.id === id);
+      state.accounts = state.accounts.filter(a => a.id !== id);
+      deleteAccountSecret(id);
+      if (wasAct && wasAct.status === 'active' && state.accounts.length) state.accounts[0].status = 'active';
+      renderAccounts(); updatePreview(); saveState(true);
+    }
+
+    function openAddAccountModal() {
+      document.getElementById('modal-acc-title').textContent = 'إضافة حساب بريد';
+      document.getElementById('edit-acc-id').value = '';
+      document.getElementById('acc-label').value = '';
+      document.getElementById('acc-email').value = '';
+      document.getElementById('acc-limit').value = 95;
+      document.getElementById('acc-status').value = 'backup';
+      document.getElementById('acc-webhook').value = '';
+      document.getElementById('acc-secret').value = '';
+      openModal('modal-account');
+    }
+
+    function openEditAccountModal(id) {
+      const acc = state.accounts.find(a => a.id === id);
+      if (!acc) return;
+      document.getElementById('modal-acc-title').textContent = 'تعديل / ربط حساب البريد';
+      document.getElementById('edit-acc-id').value = acc.id;
+      document.getElementById('acc-label').value = acc.label;
+      document.getElementById('acc-email').value = acc.email;
+      document.getElementById('acc-limit').value = safeAccountLimit(acc);
+      document.getElementById('acc-status').value = (acc.status === 'banned' || acc.status === 'limit') ? 'backup' : acc.status;
+      document.getElementById('acc-webhook').value = acc.webhookUrl || '';
+      document.getElementById('acc-secret').value = getAccountSecret(acc.id);
+      openModal('modal-account');
+    }
+
+    function handleSaveAccount(e) {
+      e.preventDefault();
+      const editId = document.getElementById('edit-acc-id').value;
+      const label = document.getElementById('acc-label').value.trim();
+      const email = document.getElementById('acc-email').value.trim();
+      const limit = Math.max(1, parseInt(document.getElementById('acc-limit').value, 10) || 95);
+      const status = document.getElementById('acc-status').value;
+      const rawWebhook = document.getElementById('acc-webhook').value.trim();
+      const rawSecret = document.getElementById('acc-secret').value.trim();
+      const hadWebhookBefore = hasAnyLinkedAccount();
+
+      if (rawWebhook && !sanitizeHttpUrl(rawWebhook)) {
+        showToast('⚠️ رابط Google Apps Script غير صالح (يجب أن يبدأ بـ https://)');
+        return;
+      }
+      if (!isValidEmailSyntax(email)) {
+        showToast('⚠️ صيغة البريد الإلكتروني غير صحيحة');
+        return;
+      }
+      if (rawWebhook && rawSecret && rawSecret.length < 8) {
+        showToast('⚠️ المفتاح السري قصير جداً (يفضّل 8 أحرف على الأقل)');
+        return;
+      }
+
+      if (status === 'active') state.accounts.forEach(a => { if (a.status === 'active') a.status = 'backup'; });
+
+      let savedId = editId;
+      if (editId) {
+        const target = state.accounts.find(a => a.id === editId);
+        if (target) {
+          target.label = label;
+          target.email = email;
+          target.limit = limit;
+          target.status = status;
+          target.webhookUrl = rawWebhook;
+          target.statusReason = '';
+        }
+      } else {
+        savedId = 'acc-' + Date.now();
+        state.accounts.push({ id: savedId, label, email, limit, sentCount: 0, status, webhookUrl: rawWebhook, statusReason: '' });
+      }
+      setAccountSecret(savedId, rawSecret);
+
+      closeModal('modal-account');
+      renderAccounts(); updatePreview();
+
+      // إذا كان هذا أول ربط على جهاز فارغ: اسحب من السحابة دون رفع lastModifiedAt
+      if (!hadWebhookBefore && rawWebhook && state.participants.length === 0) {
+        persistLocalOnly();
+        initialCloudPullDone = false;
+        syncPullFromCloud(true);
+      } else {
+        saveState(true);
+      }
+      showToast(`✅ تم حفظ الحساب: ${email}`);
+    }
+
+    async function checkAllQuotas() {
+      const linked = state.accounts.filter(a => sanitizeHttpUrl(a.webhookUrl));
+      if (!linked.length) {
+        showToast('ℹ️ أضف رابط /exec أولاً لفحص الرصيد الحي');
+        return;
+      }
+      showToast('⏳ جاري فحص الرصيد بالتوازي...');
+      await Promise.allSettled(linked.map(async (acc) => {
+        try {
+          const json = await gasPost(
+            acc.webhookUrl,
+            { action: 'checkQuota' },
+            { timeoutMs: 15000, secret: getAccountSecret(acc.id) }
+          );
+          if (json.ok) {
+            acc.liveQuota = json.quota;
+            if (json.account) acc.email = json.account;
+          } else if (json.unauthorized) {
+            acc.liveQuota = 'مفتاح غير مطابق';
+          } else {
+            acc.liveQuota = 'خطأ';
+          }
+        } catch (e) {
+          acc.liveQuota = 'خطأ اتصال';
+        }
+      }));
+      renderAccounts();
+      persistLocalOnly();
+      showToast('✅ تم تحديث الرصيد اليومي للحسابات');
+    }
+
+    function renderAccounts() {
+      const active = getActiveAccount();
+      const hEl = document.getElementById('header-sender-email');
+      hEl.textContent = active ? active.email : 'لا يوجد حساب نشط!';
+      hEl.style.color = active ? '#f6d876' : '#fca5a5';
+
+      document.getElementById('accounts-grid').innerHTML = state.accounts.map(acc => {
+        const isAct = acc.status === 'active';
+        const isBan = acc.status === 'banned';
+        const isLimit = acc.status === 'limit';
+        const lim = safeAccountLimit(acc);
+        const sentNum = Math.max(0, Number(acc.sentCount) || 0);
+        const pct = Math.min(100, Math.round((sentNum / lim) * 100));
+        const borderCol = isAct ? '#d4af37' : (isBan ? '#ef4444' : (isLimit ? '#f59e0b' : 'rgba(212,175,55,0.28)'));
+        const badge = isAct
+          ? '<span class="badge b-ok">نشط</span>'
+          : (isBan ? '<span class="badge b-err">محظور</span>'
+            : (isLimit ? '<span class="badge b-warn">ممتلئ اليوم</span>' : '<span class="badge b-gold">احتياطي</span>'));
+        const isLinked = Boolean(sanitizeHttpUrl(acc.webhookUrl));
+        const hasSecret = Boolean(getAccountSecret(acc.id));
+        const linkLabel = isLinked
+          ? (hasSecret ? '🔗 مربوط | 🔐 بمفتاح' : '🔗 مربوط | 🔓 بلا مفتاح')
+          : '⚡ محاكاة فقط';
+        const quotaTxt = (acc.liveQuota !== undefined) ? ` | المتبقي: ${acc.liveQuota}` : '';
+        const safeId = escapeHtml(acc.id);
+        const actBtn = !isAct
+          ? `<button class="btn-outline" style="padding:3px 7px;font-size:10.5px;" data-id="${safeId}" onclick="setAccountAsActive(this.dataset.id)">تفعيل</button>`
+          : `<span style="font-size:10.5px;color:#6ee7b7;font-weight:700;">✓ نشط</span>`;
+
+        return `
+          <div class="acc-card" style="border:1px solid ${borderCol};">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+              <strong style="font-size:12.5px;">${escapeHtml(acc.label)}</strong>${badge}
+            </div>
+            <div dir="ltr" style="font-size:11.5px;color:#f6d876;text-align:right;margin-bottom:3px;">${escapeHtml(acc.email)}</div>
+            <div style="font-size:10.5px;color:#c2b6d9;">${escapeHtml(linkLabel + quotaTxt)}</div>
+            <div style="margin:6px 0;font-size:10.5px;display:flex;justify-content:space-between;"><span>${sentNum} / ${lim}</span><span>${pct}%</span></div>
+            <div class="progress-bar" style="height:5px;margin-top:0;"><div class="progress-fill" style="width:${pct}%;"></div></div>
+            <div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center;gap:4px;">
+              ${actBtn}
+              <div style="display:flex;gap:4px;">
+                <button class="btn-outline" style="padding:3px 7px;font-size:10.5px;" data-id="${safeId}" onclick="openEditAccountModal(this.dataset.id)">✏️ ربط</button>
+                <button class="btn-danger" style="padding:3px 7px;font-size:10.5px;" data-id="${safeId}" onclick="deleteAccount(this.dataset.id)">حذف</button>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    const dz = document.getElementById('dropzone');
+    ['dragenter', 'dragover'].forEach(n => dz.addEventListener(n, e => { e.preventDefault(); dz.classList.add('active'); }));
+    ['dragleave', 'drop'].forEach(n => dz.addEventListener(n, e => { e.preventDefault(); dz.classList.remove('active'); }));
+    dz.addEventListener('drop', e => { if (e.dataTransfer.files && e.dataTransfer.files.length) processUploadedFile(e.dataTransfer.files[0]); });
+    function handleFileSelect(e) {
+      const f = e.target.files && e.target.files[0];
+      if (f) processUploadedFile(f);
+      e.target.value = '';
+    }
+
+    function ensureXlsxReady() {
+      if (typeof XLSX === 'undefined') {
+        showToast('❌ مكتبة قراءة Excel لم تتحمّل (تأكد من الاتصال بالإنترنت وأعد تحديث الصفحة)');
+        return false;
+      }
+      return true;
+    }
+
+    function processUploadedFile(file) {
+      if (!ensureXlsxReady()) return;
+      const r = new FileReader();
+      r.onload = function (evt) {
+        try {
+          const wb = XLSX.read(new Uint8Array(evt.target.result), { type: 'array' });
+          const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '' });
+          if (!rows.length) { showToast('الملف فارغ!'); return; }
+          rawSheetRows = rows;
+          sheetHeaders = Object.keys(rows[0]);
+          document.getElementById('loaded-file-badge').classList.remove('hidden');
+          document.getElementById('loaded-file-name').textContent = `${file.name} (${rows.length})`;
+          setupColumnMapper(sheetHeaders);
+          reparseRawRows(false);
+          showToast(`✅ تم استيراد ${rows.length} سجل ومزامنتهم`);
+        } catch (err) { showToast('❌ خطأ في قراءة الملف'); }
+      };
+      r.readAsArrayBuffer(file);
+    }
+
+    function setupColumnMapper(headers) {
+      document.getElementById('column-mapper').classList.remove('hidden');
+      const opts = `<option value="">-- غير محدد --</option>` + headers.map(h => `<option value="${escapeHtml(h)}">${escapeHtml(h)}</option>`).join('');
+      const sN = document.getElementById('map-name'), sE = document.getElementById('map-email'), sP = document.getElementById('map-phone');
+      sN.innerHTML = opts; sE.innerHTML = opts; sP.innerHTML = opts;
+      const findCol = keys => headers.find(h => keys.some(k => String(h).toLowerCase().includes(k))) || '';
+      sN.value = findCol(['الاسم', 'اسم', 'المشارك', 'المتطوع', 'name']);
+      sE.value = findCol(['بريد', 'ايميل', 'إيميل', 'email', 'mail']);
+      sP.value = findCol(['هاتف', 'جوال', 'رقم', 'واتساب', 'phone', 'mobile']);
+    }
+
+    function reparseRawRows(preserveSent = false) {
+      const cN = document.getElementById('map-name').value;
+      const cE = document.getElementById('map-email').value;
+      const cP = document.getElementById('map-phone').value;
+
+      const prevSentByEmail = {};
+      if (preserveSent) {
+        state.participants.forEach(p => {
+          if (p.dispatchStatus === 'sent' && p.email) {
+            prevSentByEmail[p.email.toLowerCase()] = { senderUsed: p.senderUsed, timestamp: p.timestamp };
+          }
+        });
+      }
+
+      const seenEmails = {};
+      let dupes = 0;
+      const parsed = [];
+
+      rawSheetRows.forEach((row, idx) => {
+        const rawN = cN ? String(row[cN] || '').trim() : `مشارك ${idx + 1}`;
+        const rawE = cE ? String(row[cE] || '').trim().replace(/\s+/g, '') : '';
+        const rawP = cP ? String(row[cP] || '').trim() : '';
+        if (!rawN && !rawE && !rawP) return;
+
+        const lowE = rawE.toLowerCase();
+        const isMiss = ['', '-', '—', 'لا يوجد', 'لايوجد', 'بدون', 'none', 'n/a', 'null', 'na'].includes(lowE);
+        if (!isMiss && seenEmails[lowE]) { dupes++; return; }
+        if (!isMiss) seenEmails[lowE] = true;
+
+        let cat = 'valid', dst = 'pending', err = '', senderUsed = '', timestamp = '';
+        if (isMiss) { cat = 'noemail'; dst = 'noemail'; }
+        else if (!isValidEmailSyntax(lowE)) { cat = 'invalid'; dst = 'failed'; err = 'صيغة بريد غير صالحة'; }
+        else if (preserveSent && prevSentByEmail[lowE]) {
+          dst = 'sent';
+          senderUsed = prevSentByEmail[lowE].senderUsed;
+          timestamp = prevSentByEmail[lowE].timestamp;
+        }
+
+        parsed.push({
+          id: 'p-' + (idx + 1),
+          name: rawN || `مشارك ${idx + 1}`,
+          email: isMiss ? '' : lowE,
+          phone: normalizePhoneDisplay(rawP),
+          intlPhone: formatJordanIntlPhone(rawP),
+          category: cat,
+          dispatchStatus: dst,
+          senderUsed: senderUsed,
+          timestamp: timestamp,
+          errorReason: err
+        });
+      });
+
+      state.participants = parsed;
+      state.duplicatesRemoved = dupes;
+      document.getElementById('dedupe-note').textContent = dupes ? `✓ تم استبعاد ${dupes} مكرر` : '';
+      updateStatsAndTables(); updatePreview(); saveState(true);
+    }
+
+    function normalizePhoneDisplay(raw) {
+      if (!raw) return 'غير مسجل';
+      const d = stripIntlPrefix(raw);
+      if (d.startsWith('9627') && d.length === 12) return '0' + d.slice(3);
+      if (d.startsWith('7') && d.length === 9) return '0' + d;
+      return d || String(raw).trim();
+    }
+    function formatJordanIntlPhone(raw) {
+      const d = stripIntlPrefix(raw);
+      if (!d) return '';
+      if (d.startsWith('07') && d.length === 10) return '962' + d.slice(1);
+      if (d.startsWith('7') && d.length === 9) return '962' + d;
+      return d;
+    }
+
+    function loadSampleParticipants() {
+      const sample = [
+        { 'الاسم الكامل': 'سارة محمود العبدالله', 'البريد الإلكتروني': 'sara.abdallah@gmail.com', 'رقم الهاتف': '0795412890' },
+        { 'الاسم الكامل': 'عمر خالد الزعبي', 'البريد الإلكتروني': 'omar.zoubi99@outlook.com', 'رقم الهاتف': '0781122334' },
+        { 'الاسم الكامل': 'ليان سامر الخطيب', 'البريد الإلكتروني': '', 'رقم الهاتف': '0776543210' },
+        { 'الاسم الكامل': 'حمزة يوسف الحوامدة', 'البريد الإلكتروني': 'hamza.hawamdeh@yahoo.com', 'رقم الهاتف': '0798877665' },
+        { 'الاسم الكامل': 'تالا رائد النسور', 'البريد الإلكتروني': 'لا يوجد', 'رقم الهاتف': '0789900112' },
+        { 'الاسم الكامل': 'زيد طارق المجالي', 'البريد الإلكتروني': 'zaid.majali@gmail.com', 'رقم الهاتف': '9620791239876' },
+        { 'الاسم الكامل': 'رغد إبراهيم الطراونة', 'البريد الإلكتروني': 'raghad.tarawneh@gmail', 'رقم الهاتف': '0772233445' },
+        { 'الاسم الكامل': 'معتز بالله وليد الشبول', 'البريد الإلكتروني': 'mutaz.shboul@gmail.com', 'رقم الهاتف': '0796655443' },
+        { 'الاسم الكامل': 'دانا عماد أبو غوش', 'البريد الإلكتروني': '', 'رقم الهاتف': '0785544332' },
+        { 'الاسم الكامل': 'يزن ناصر القضاة', 'البريد الإلكتروني': 'yazan.qudah@hotmail.com', 'رقم الهاتف': '0794433221' },
+        { 'الاسم الكامل': 'نور الهدى ماجد بني هاني', 'البريد الإلكتروني': 'noor.banihani@gmail.com', 'رقم الهاتف': '0778899001' },
+        { 'الاسم الكامل': 'عبدالرحمن فادي الكيلاني', 'البريد الإلكتروني': '-', 'رقم الهاتف': '0793322110' },
+        { 'الاسم الكامل': 'هبة الله جمال الساكت', 'البريد الإلكتروني': 'hiba.saket@gmail.com', 'رقم الهاتف': '0787766554' },
+        { 'الاسم الكامل': 'كرم حسام الروابدة', 'البريد الإلكتروني': 'karam.rawabdeh@@gmail.com', 'رقم الهاتف': '0790011223' },
+        { 'الاسم الكامل': 'جود سامي العكور', 'البريد الإلكتروني': 'jood.akour@gmail.com', 'رقم الهاتف': '0771199887' }
+      ];
+      rawSheetRows = sample; sheetHeaders = Object.keys(sample[0]);
+      document.getElementById('loaded-file-badge').classList.remove('hidden');
+      document.getElementById('loaded-file-name').textContent = 'بيانات_تجريبية (15)';
+      setupColumnMapper(sheetHeaders); reparseRawRows(false);
+    }
+
+    function downloadExcelTemplate() {
+      if (!ensureXlsxReady()) return;
+      const t = [{ 'الاسم الكامل': 'أحمد محمد العلي', 'البريد الإلكتروني': 'ahmed@gmail.com', 'رقم الهاتف': '0791234567' }];
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(t), 'المشاركون');
+      XLSX.writeFile(wb, 'نموذج_المشاركين_Paramind.xlsx');
+    }
+
+    function markSubjectEdited() { state.subjectManuallyEdited = true; }
+    function syncDefaultSubject() {
+      if (!state.subjectManuallyEdited) {
+        const ws = document.getElementById('workshop-title').value.trim() || 'ورشة تدريبية';
+        document.getElementById('email-subject').value = `[هام وعاجل] رابط الانضمام لمجموعة ورشة: ${ws} - مبادرة PARAMIND`;
+      }
+    }
+
+    function insertVariable(tok) {
+      const ta = document.getElementById('email-body');
+      const s = ta.selectionStart || 0, e = ta.selectionEnd || 0;
+      ta.value = ta.value.substring(0, s) + tok + ta.value.substring(e);
+      ta.selectionStart = ta.selectionEnd = s + tok.length;
+      ta.focus(); updatePreview(); saveState(true);
+    }
+
+    function personalizeText(tpl, name) {
+      return String(tpl || '')
+        .split('{الاسم}').join(name || 'المشارك الكريم')
+        .split('{الورشة}').join(document.getElementById('workshop-title').value.trim())
+        .split('{الموعد}').join(document.getElementById('ws-time').value.trim())
+        .split('{المدرب}').join(document.getElementById('ws-trainer').value.trim())
+        .split('{الرابط}').join(document.getElementById('whatsapp-link').value.trim());
+    }
+
+    function updatePreview() {
+      const isHigh = document.getElementById('high-priority-toggle').checked;
+      const active = getActiveAccount();
+      const firstV = state.participants.find(p => p.category === 'valid');
+      const sName = firstV ? firstV.name : 'سارة محمود العبدالله';
+      document.getElementById('preview-subject').textContent = document.getElementById('email-subject').value;
+      document.getElementById('preview-from').textContent = active ? active.email : 'paramind.workshops@gmail.com';
+      document.getElementById('preview-to-sample').textContent = sName;
+      document.getElementById('preview-body-rendered').textContent = personalizeText(document.getElementById('email-body').value, sName);
+      document.getElementById('preview-priority-tag').classList.toggle('hidden', !isHigh);
+      document.getElementById('preview-official-stamp').textContent = isHigh ? 'دعوة رسمية عاجلة' : 'دعوة مشاركة';
+    }
+
+    function buildHtmlEmailPayload(participantName) {
+      const isHigh = document.getElementById('high-priority-toggle').checked;
+      const safeLk = sanitizeHttpUrl(document.getElementById('whatsapp-link').value);
+      const tm = document.getElementById('ws-time').value.trim();
+      const tr = document.getElementById('ws-trainer').value.trim();
+      const ws = document.getElementById('workshop-title').value.trim();
+      const htmlBody = escapeHtml(personalizeText(document.getElementById('email-body').value, participantName)).replace(/\n/g, '<br>');
+      const badgeHtml = isHigh ? `<span style="background:#d4af37;color:#1a0f2e;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:bold;float:left;">دعوة رسمية عاجلة</span>` : '';
+      const btnHtml = safeLk
+        ? `<div style="text-align:center;margin:22px 0;"><a href="${escapeHtml(safeLk)}" style="background:#2a174a;color:#f6d876;border:2px solid #d4af37;text-decoration:none;padding:12px 26px;border-radius:10px;font-weight:bold;display:inline-block;">انضم الآن إلى مجموعة الواتساب الرسمية</a></div>`
+        : '';
+
+      return `<div dir="rtl" style="font-family:Tahoma,Arial,sans-serif;background:#f8fafc;padding:20px;">
+        <div style="max-width:600px;margin:auto;background:#fff;border-radius:14px;overflow:hidden;border:2px solid #2a174a;">
+          <div style="background:#1a0f2e;padding:16px 22px;border-bottom:3px solid #d4af37;">
+            <strong style="color:#f6d876;font-size:17px;">${escapeHtml(SENDER_DISPLAY_NAME)}</strong>${badgeHtml}
+          </div>
+          <div style="padding:22px;color:#1e293b;font-size:14.5px;line-height:1.8;">
+            <p>${htmlBody}</p>
+            <div style="background:#f3e8ff;padding:12px;border-radius:10px;margin:14px 0;font-size:13px;">
+              <strong>الورشة:</strong> ${escapeHtml(ws)}<br>
+              <strong>الموعد:</strong> ${escapeHtml(tm)}<br>
+              <strong>التقديم:</strong> ${escapeHtml(tr)}
+            </div>
+            ${btnHtml}
+          </div>
+        </div>
+      </div>`;
+    }
+
+    async function sendTestEmail() {
+      const act = getActiveAccount();
+      if (!act) { showToast('لا يوجد حساب نشط'); return; }
+      const testTo = prompt('أدخل بريدك لإرسال رسالة تجريبية:', act.email);
+      if (testTo === null) return;
+      const cleanTo = testTo.trim();
+      if (!isValidEmailSyntax(cleanTo)) {
+        showToast('⚠️ صيغة البريد التجريبي غير صحيحة');
+        return;
+      }
+      if (!sanitizeHttpUrl(act.webhookUrl)) {
+        showToast(`⚡ محاكاة: ستصل الرسالة إلى ${cleanTo}`);
+        return;
+      }
+      try {
+        showToast('⏳ جاري الإرسال التجريبي...');
+        const json = await gasPost(
+          act.webhookUrl,
+          {
+            action: 'sendInvite',
+            to: cleanTo,
+            subject: '[تجريبي] ' + document.getElementById('email-subject').value,
+            plainBody: personalizeText(document.getElementById('email-body').value, 'الإدارة العليا - PARAMIND'),
+            htmlBody: buildHtmlEmailPayload('الإدارة العليا - PARAMIND'),
+            senderName: SENDER_DISPLAY_NAME,
+            workshop: document.getElementById('workshop-title').value,
+            participantName: 'اختبار الإدارة'
+          },
+          { timeoutMs: 25000, secret: getAccountSecret(act.id) }
+        );
+        showToast(json.ok ? `✅ وصلت الرسالة التجريبية إلى ${cleanTo}` : `❌ فشل: ${json.error || 'خطأ غير معروف'}`);
+      } catch (e) {
+        showToast('❌ ' + (e.message || 'تعذر الاتصال بالرابط'));
+      }
+    }
+
+    function appendActivityLog(msg, lvl) {
+      const box = document.getElementById('activity-log-box');
+      box.classList.remove('hidden');
+      const col = lvl === 'ok' ? '#6ee7b7' : (lvl === 'err' ? '#fca5a5' : (lvl === 'warn' ? '#fcd34d' : '#e2e8f0'));
+      const div = document.createElement('div');
+      div.style.color = col;
+      div.textContent = `[${new Date().toLocaleTimeString('ar-EG')}] ${msg}`;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function updateProgressUI(pct, msg) {
+      document.getElementById('dispatch-progress-bar').style.width = pct + '%';
+      document.getElementById('dispatch-progress-percent').textContent = pct + '%';
+      document.getElementById('dispatch-status-text').textContent = msg;
+    }
+
+    function startBatchDispatch() {
+      if (isDispatching) {
+        if (isPaused) togglePauseDispatch();
+        return;
+      }
+      if (!state.participants.length) { showToast('استورد المشاركين أولاً'); return; }
+      const pend = state.participants.filter(p => p.category === 'valid' && p.dispatchStatus === 'pending');
+      if (!pend.length) { showToast('تمت معالجة جميع الإيميلات الصالحة'); return; }
+
+      isRealDispatchMode = hasAnyLinkedAccount();
+      const act = getActiveAccount();
+      if (!act) { showToast('لا يوجد حساب نشط'); return; }
+
+      if (isRealDispatchMode && !sanitizeHttpUrl(act.webhookUrl)) {
+        showToast('⚠️ الحساب النشط غير مربوط برابط /exec! فعّل حساباً مربوطاً لتجنب الإرسال الوهمي.');
+        return;
+      }
+
+      isDispatching = true;
+      isPaused = false;
+      sentSinceLastSync = 0;
+      document.getElementById('btn-start-dispatch').disabled = true;
+      document.getElementById('btn-pause-dispatch').classList.remove('hidden');
+
+      if (!isRealDispatchMode) {
+        appendActivityLog('⚡ وضع المحاكاة نشط (لا توجد حسابات مربوطة برابط /exec).', 'warn');
+        showToast('⚡ تشغيل في وضع المحاكاة فقط (لن تُرسل رسائل بريد فعلية)');
+      }
+      appendActivityLog(`🚀 بدء إرسال ${pend.length} دعوة عبر: ${act.email}`, 'info');
+      processNextInQueue();
+    }
+
+    function togglePauseDispatch() {
+      if (!isDispatching) return;
+      isPaused = !isPaused;
+      document.getElementById('btn-pause-dispatch').textContent = isPaused ? 'استئناف' : 'إيقاف مؤقت';
+
+      if (isPaused) {
+        clearTimeout(dispatchTimer);
+        dispatchTimer = null;
+        if (isQueueStepRunning) {
+          document.getElementById('dispatch-status-text').textContent = 'جاري حفظ نتيجة الرسالة الحالية ثم الإيقاف المؤقت...';
+        } else {
+          document.getElementById('dispatch-status-text').textContent = 'متوقف مؤقتاً — تم حفظ التقدم';
+        }
+        if (sentSinceLastSync > 0) {
+          sentSinceLastSync = 0;
+          scheduleAutoCloudSync();
+        }
+      } else {
+        document.getElementById('dispatch-status-text').textContent = 'جاري الاستئناف...';
+        if (!isQueueStepRunning) {
+          processNextInQueue();
+        }
+      }
+    }
+
+    async function processNextInQueue() {
+      if (!isDispatching || isPaused || isQueueStepRunning) return;
+      isQueueStepRunning = true;
+
+      try {
+        const allV = state.participants.filter(p => p.category === 'valid');
+        const rem = allV.filter(p => p.dispatchStatus === 'pending');
+        if (!rem.length) {
+          finishDispatch();
+          return;
+        }
+
+        let sender = getActiveAccount();
+        if (!sender) {
+          stopDispatchForReason(isRealDispatchMode
+            ? 'لا توجد حسابات مربوطة متاحة — توقف الإرسال مع بقاء المتبقي في الانتظار.'
+            : 'لا يوجد حساب احتياطي متاح.');
+          return;
+        }
+
+        if (isRealDispatchMode && !sanitizeHttpUrl(sender.webhookUrl)) {
+          sender = performAutoFailover('الحساب غير مربوط برابط /exec أثناء إرسال حقيقي', 'backup', true);
+          if (!sender) {
+            stopDispatchForReason('توقف الإرسال: لا يوجد حساب احتياطي مربوط برابط /exec. لم يتم التحويل إلى المحاكاة.');
+            return;
+          }
+        }
+
+        const target = rem[0];
+        const pct = Math.round(((allV.length - rem.length) / allV.length) * 100);
+        updateProgressUI(pct, `إرسال إلى: ${target.name}`);
+
+        let delivered = false;
+        let errMsg = '';
+        let hardStopReason = '';
+        let netRetries = 0;
+        let usedSender = sender;
+
+        while (sender && !delivered && isDispatching && !isPaused) {
+          usedSender = sender;
+          const cleanHook = sanitizeHttpUrl(sender.webhookUrl);
+
+          if (isRealDispatchMode) {
+            if (!cleanHook) {
+              sender = performAutoFailover('حساب غير مربوط برابط /exec', 'backup', true);
+              netRetries = 0;
+              if (!sender) {
+                hardStopReason = 'لا يوجد حساب احتياطي مربوط برابط /exec — أوقف الطابور لحماية الدقة.';
+              }
+              continue;
+            }
+
+            try {
+              const json = await gasPost(
+                cleanHook,
+                {
+                  action: 'sendInvite',
+                  to: target.email,
+                  subject: document.getElementById('email-subject').value,
+                  plainBody: personalizeText(document.getElementById('email-body').value, target.name),
+                  htmlBody: buildHtmlEmailPayload(target.name),
+                  senderName: SENDER_DISPLAY_NAME,
+                  workshop: document.getElementById('workshop-title').value,
+                  participantName: target.name
+                },
+                { timeoutMs: 25000, secret: getAccountSecret(sender.id) }
+              );
+
+              if (json.ok) {
+                delivered = true;
+                netRetries = 0;
+                if (json.account) sender.email = json.account;
+              } else if (json.unauthorized) {
+                hardStopReason = json.error || 'مفتاح API_SECRET غير صحيح — تحقق من إعدادات الحساب.';
+                break;
+              } else if (json.quotaExceeded) {
+                sender = performAutoFailover(json.error || 'انتهى الحد اليومي', 'limit', true);
+                netRetries = 0;
+                if (!sender) {
+                  hardStopReason = 'انتهت حصة جميع الحسابات المربوطة — أوقف الطابور مع بقاء المتبقي في الانتظار.';
+                }
+              } else {
+                errMsg = json.error || 'خطأ من البريد';
+                break;
+              }
+            } catch (e) {
+              if (!isDispatching || isPaused) break;
+              netRetries++;
+              if (netRetries <= 2) {
+                await new Promise(r => setTimeout(r, 900));
+                if (!isDispatching || isPaused) break;
+              } else {
+                errMsg = e.message || 'تعذر الاتصال بالرابط';
+                break;
+              }
+            }
+          } else {
+            // وضع المحاكاة فقط عندما لا يوجد أي حساب مربوط
+            await new Promise(r => setTimeout(r, 200));
+            const curCheck = state.accounts.find(a => a.id === sender.id);
+            if (!curCheck || curCheck.status === 'banned' || curCheck.status === 'limit') {
+              sender = getActiveAccount();
+              netRetries = 0;
+              if (!sender) {
+                hardStopReason = 'لا يوجد حساب احتياطي متاح في المحاكاة.';
+              }
+            } else {
+              delivered = true;
+              netRetries = 0;
+            }
+          }
+        }
+
+        // تثبيت نتيجة الطلب المكتمل فعلاً قبل احترام الإيقاف المؤقت (يمنع تكرار الإرسال)
+        if (delivered && usedSender) {
+          target.dispatchStatus = 'sent';
+          target.senderUsed = usedSender.email;
+          target.timestamp = new Date().toLocaleTimeString('ar-EG');
+          target.errorReason = '';
+          usedSender.sentCount = (Number(usedSender.sentCount) || 0) + 1;
+          sentSinceLastSync++;
+          appendActivityLog(`✅ ${isRealDispatchMode ? 'أُرسلت' : '[محاكاة]'} إلى ${target.name} (${usedSender.email})`, 'ok');
+
+          const lim = safeAccountLimit(usedSender);
+          if (usedSender.sentCount >= lim) {
+            performAutoFailover(`بلوغ الحد اليومي (${lim})`, 'limit', isRealDispatchMode);
+          }
+
+          renderAccounts();
+          updateStatsAndTables();
+          saveState(false);
+
+          if (sentSinceLastSync >= 5) {
+            sentSinceLastSync = 0;
+            scheduleAutoCloudSync();
+          }
+        } else if (errMsg) {
+          target.dispatchStatus = 'failed';
+          target.errorReason = errMsg;
+          appendActivityLog(`❌ فشل: ${target.name} — ${errMsg}`, 'err');
+          renderAccounts();
+          updateStatsAndTables();
+          saveState(false);
+        } else if (hardStopReason) {
+          renderAccounts();
+          updateStatsAndTables();
+          stopDispatchForReason(hardStopReason);
+          return;
+        }
+
+        if (!isDispatching) return;
+
+        if (isPaused) {
+          if (sentSinceLastSync > 0) {
+            sentSinceLastSync = 0;
+            scheduleAutoCloudSync();
+          }
+          const leftCount = state.participants.filter(p => p.category === 'valid' && p.dispatchStatus === 'pending').length;
+          const pausedPct = allV.length ? Math.round(((allV.length - leftCount) / allV.length) * 100) : 0;
+          updateProgressUI(pausedPct, 'متوقف مؤقتاً — تم حفظ نتيجة آخر رسالة');
+          return;
+        }
+
+        const nextActive = getActiveAccount();
+        if (!nextActive && state.participants.some(p => p.category === 'valid' && p.dispatchStatus === 'pending')) {
+          stopDispatchForReason(isRealDispatchMode
+            ? 'توقف الطابور: لا توجد حسابات مربوطة متاحة.'
+            : 'توقف الطابور: لا توجد حسابات متاحة.');
+          return;
+        }
+
+        const delayMs = isRealDispatchMode
+          ? (parseInt(document.getElementById('send-delay-ms').value, 10) || 1000)
+          : 70;
+        dispatchTimer = setTimeout(processNextInQueue, delayMs);
+      } finally {
+        isQueueStepRunning = false;
+      }
+    }
+
+    function finishDispatch() {
+      stopDispatchInternal();
+      const handoffCount = getHandoffParticipants().length;
+      updateProgressUI(100, `✅ اكتمل! المتبقي للتسليم للتنسيق: ${handoffCount}`);
+      updateStatsAndTables();
+      saveState(true);
+      showToast('✅ اكتمل الإرسال وتمت مزامنة النتائج سحابياً!');
+    }
+
+    function fixAndRetryEmail(id) {
+      const p = state.participants.find(x => x.id === id);
+      if (!p) return;
+      const updated = prompt(`تصحيح البريد للمشارك (${p.name}):`, p.email);
+      if (updated === null) return;
+      const clean = updated.trim().replace(/\s+/g, '').toLowerCase();
+      if (!isValidEmailSyntax(clean)) { showToast('⚠️ الصيغة غير صحيحة'); return; }
+      p.email = clean; p.category = 'valid'; p.dispatchStatus = 'pending'; p.errorReason = '';
+      updateStatsAndTables(); saveState(true); startBatchDispatch();
+    }
+
+    function retryAllFailed() {
+      const list = state.participants.filter(p => p.dispatchStatus === 'failed' && isValidEmailSyntax(p.email));
+      if (!list.length) { showToast('لا توجد إيميلات صالحة لإعادة إرسالها'); return; }
+      list.forEach(p => { p.dispatchStatus = 'pending'; p.errorReason = ''; });
+      updateStatsAndTables(); saveState(true); startBatchDispatch();
+    }
+
+    function switchReportTab(t) {
+      state.activeTab = t;
+      ['sent', 'handoff', 'failed'].forEach(k => {
+        document.getElementById('tab-panel-' + k).classList.toggle('hidden', k !== t);
+        const b = document.getElementById('tab-btn-' + k);
+        b.className = 'tab-btn' + (k === t ? (k === 'sent' ? ' active-ok' : (k === 'failed' ? ' active-err' : ' active-warn')) : '');
+      });
+    }
+
+    function getHandoffParticipants() {
+      return state.participants.filter(p => p.category === 'noemail' || p.dispatchStatus === 'failed');
+    }
+
+    function updateStatsAndTables() {
+      const validPre = state.participants.filter(p => p.category === 'valid').length;
+      const noEm = state.participants.filter(p => p.category === 'noemail').length;
+      const invPre = state.participants.filter(p => p.category === 'invalid').length;
+      const sent = state.participants.filter(p => p.dispatchStatus === 'sent').length;
+      const fail = state.participants.filter(p => p.dispatchStatus === 'failed').length;
+      const handoffTotal = getHandoffParticipants().length;
+
+      document.getElementById('kpi-total').textContent = state.participants.length;
+      document.getElementById('kpi-sent').textContent = sent;
+      document.getElementById('kpi-handoff').textContent = handoffTotal;
+      document.getElementById('kpi-failed').textContent = fail;
+
+      document.getElementById('pre-valid-email').textContent = validPre;
+      document.getElementById('pre-no-email').textContent = noEm;
+      document.getElementById('pre-invalid-email').textContent = invPre;
+
+      document.getElementById('tab-count-sent').textContent = sent;
+      document.getElementById('tab-count-handoff').textContent = handoffTotal;
+      document.getElementById('tab-count-failed').textContent = fail;
+
+      renderReportTables();
+    }
+
+    function buildWhatsAppMessage(p) {
+      const ws = document.getElementById('workshop-title').value.trim();
+      const lk = document.getElementById('whatsapp-link').value.trim();
+      return `مرحباً ${p.name}، معك فريق مبادرة PARAMIND.\nيسعدنا دعوتك للانضمام الفوري لمجموعة الواتساب الخاصة بورشة «${ws}» عبر الرابط:\n${lk}`;
+    }
+    function buildWhatsAppUrl(p) {
+      return `https://wa.me/${digitsOnly(p.intlPhone)}?text=${encodeURIComponent(buildWhatsAppMessage(p))}`;
+    }
+
+    function getFilteredHandoffList() {
+      const filterMode = document.getElementById('handoff-filter').value;
+      return getHandoffParticipants().filter(p => {
+        if (filterMode === 'noemail') return p.category === 'noemail';
+        if (filterMode === 'failed') return p.dispatchStatus === 'failed';
+        return true;
+      });
+    }
+
+    function renderReportTables() {
+      const q = (document.getElementById('report-search').value || '').toLowerCase().trim();
+      const matchQ = p => !q || String(p.name || '').toLowerCase().includes(q) || String(p.email || '').toLowerCase().includes(q) || String(p.phone || '').toLowerCase().includes(q);
+
+      const sList = state.participants.filter(p => p.dispatchStatus === 'sent' && matchQ(p));
+      const fList = state.participants.filter(p => p.dispatchStatus === 'failed' && matchQ(p));
+      const hList = getFilteredHandoffList().filter(matchQ);
+
+      document.getElementById('tbody-sent').innerHTML = sList.length
+        ? sList.map((p, i) => `<tr><td>${i + 1}</td><td><strong>${escapeHtml(p.name)}</strong></td><td dir="ltr">${escapeHtml(p.email)}</td><td dir="ltr">${escapeHtml(p.phone)}</td><td dir="ltr" style="color:#f6d876;">${escapeHtml(p.senderUsed)}</td><td>${escapeHtml(p.timestamp)}</td></tr>`).join('')
+        : `<tr><td colspan="6" style="text-align:center;color:#c2b6d9;padding:18px;">لا توجد رسائل مُرسلة بعد</td></tr>`;
+
+      document.getElementById('tbody-handoff').innerHTML = hList.length
+        ? hList.map((p, i) => {
+          const batchNum = Math.floor(i / 5) + 1;
+          const cleanIntl = digitsOnly(p.intlPhone);
+          const reasonBadge = p.category === 'noemail' ? `<span class="badge b-warn">بدون إيميل</span>` : `<span class="badge b-err">متعطل</span>`;
+          const waBtn = cleanIntl ? `<a href="${buildWhatsAppUrl(p)}" target="_blank" rel="noopener noreferrer" class="btn-emerald" style="padding:3px 8px;font-size:10.5px;">واتساب ↗</a>` : '';
+          return `<tr><td>${i + 1}</td><td><strong>${escapeHtml(p.name)}</strong></td><td dir="ltr">${escapeHtml(p.phone)}</td><td dir="ltr" style="color:#fcd34d;">${cleanIntl ? '+' + escapeHtml(cleanIntl) : '—'}</td><td>${reasonBadge}</td><td><span class="badge b-gold">دفعة #${batchNum}</span></td><td style="display:flex;gap:4px;">${waBtn}<button class="btn-outline" style="padding:3px 8px;font-size:10.5px;" data-ph="${escapeHtml(p.phone)}" onclick="copyTextToClipboard(this.dataset.ph, this.dataset.ph)">نسخ</button></td></tr>`;
+        }).join('')
+        : `<tr><td colspan="7" style="text-align:center;color:#6ee7b7;padding:18px;">🎉 لا توجد أرقام متبقية</td></tr>`;
+
+      document.getElementById('tbody-failed').innerHTML = fList.length
+        ? fList.map((p, i) => `<tr><td>${i + 1}</td><td><strong>${escapeHtml(p.name)}</strong></td><td dir="ltr" style="color:#fca5a5;">${escapeHtml(p.email)}</td><td dir="ltr">${escapeHtml(p.phone)}</td><td><span class="badge b-err">${escapeHtml(p.errorReason)}</span></td><td><button class="btn-outline" style="padding:3px 8px;font-size:10.5px;" data-id="${escapeHtml(p.id)}" onclick="fixAndRetryEmail(this.dataset.id)">✏️ تصحيح</button></td></tr>`).join('')
+        : `<tr><td colspan="6" style="text-align:center;color:#c2b6d9;padding:18px;">لا توجد إيميلات متعطلة</td></tr>`;
+    }
+
+    function exportHandoffExcel() {
+      if (!ensureXlsxReady()) return;
+      const list = getFilteredHandoffList();
+      if (!list.length) { showToast('لا توجد أرقام متبقية'); return; }
+      const rows = list.map((p, i) => {
+        const cleanIntl = digitsOnly(p.intlPhone);
+        return {
+          '#': i + 1, 'الدفعة (5 أرقام)': `الدفعة ${Math.floor(i / 5) + 1}`, 'الاسم': p.name,
+          'الهاتف (محلي)': p.phone, 'الدولي': cleanIntl ? '+' + cleanIntl : '',
+          'السبب': p.category === 'noemail' ? 'بدون بريد' : `بريد متعطل (${p.email})`
+        };
+      });
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'أرقام التنسيق');
+      XLSX.writeFile(wb, `أرقام_التنسيق_Paramind_${new Date().toISOString().slice(0, 10)}.xlsx`);
+    }
+
+    function exportHandoffVCF() {
+      const list = getFilteredHandoffList().filter(p => digitsOnly(p.intlPhone));
+      if (!list.length) { showToast('لا توجد أرقام صالحة'); return; }
+      const cleanName = n => String(n || '').replace(/[\r\n;]+/g, ' ').trim();
+      const vcf = list.map((p, i) => `BEGIN:VCARD\r\nVERSION:3.0\r\nFN:PARAMIND - ${cleanName(p.name)} (دفعة ${Math.floor(i / 5) + 1})\r\nTEL;TYPE=CELL:+${digitsOnly(p.intlPhone)}\r\nEND:VCARD`).join('\r\n');
+      triggerFileDownload(new Blob(['\uFEFF' + vcf], { type: 'text/vcard;charset=utf-8' }), `Paramind_Contacts_${new Date().toISOString().slice(0, 10)}.vcf`);
+    }
+
+    function copyHandoffForTeam() {
+      const list = getFilteredHandoffList();
+      if (!list.length) { showToast('لا توجد أرقام'); return; }
+      const wsTitle = document.getElementById('workshop-title').value.trim();
+      const lk = document.getElementById('whatsapp-link').value.trim();
+      let lines = [`📋 *أرقام الإضافة اليدوية — PARAMIND*`, `الورشة: *${wsTitle}* | العدد: *${list.length}*`, `الرابط: ${lk}`, `──────────`];
+      for (let i = 0; i < list.length; i += 5) {
+        lines.push(`\n🔹 *الدفعة (${Math.floor(i / 5) + 1}):*`);
+        list.slice(i, i + 5).forEach((p, idx) => lines.push(`${i + idx + 1}. ${p.name} — ${p.phone}`));
+      }
+      copyTextToClipboard(lines.join('\n'), `📋 تم نسخ ${list.length} رقماً مقسّمة لقروب التنسيق!`);
+    }
+
+    function exportHandoffTXT() {
+      const list = getFilteredHandoffList();
+      if (!list.length) { showToast('لا توجد أرقام'); return; }
+      let out = `قائمة الأرقام المتبقية - PARAMIND\n====================\n`;
+      for (let i = 0; i < list.length; i += 5) {
+        out += `\n--- الدفعة ${Math.floor(i / 5) + 1} ---\n`;
+        list.slice(i, i + 5).forEach((p, idx) => { out += `${i + idx + 1}. ${p.name} | ${p.phone}\n`; });
+      }
+      triggerFileDownload(new Blob(['\uFEFF' + out], { type: 'text/plain;charset=utf-8' }), `Paramind_Numbers_${new Date().toISOString().slice(0, 10)}.txt`);
+    }
+
+    function exportMasterExcel() {
+      if (!ensureXlsxReady()) return;
+      if (!state.participants.length) { showToast('استورد المشاركين أولاً'); return; }
+      const wb = XLSX.utils.book_new();
+      const sR = state.participants.filter(p => p.dispatchStatus === 'sent').map((p, i) => ({ '#': i + 1, 'الاسم': p.name, 'البريد': p.email, 'الهاتف': p.phone, 'الحساب': p.senderUsed, 'الوقت': p.timestamp }));
+      const hR = getHandoffParticipants().map((p, i) => {
+        const cleanIntl = digitsOnly(p.intlPhone);
+        return { '#': i + 1, 'الدفعة': `دفعة ${Math.floor(i / 5) + 1}`, 'الاسم': p.name, 'الهاتف': p.phone, 'الدولي': cleanIntl ? '+' + cleanIntl : '' };
+      });
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sR.length ? sR : [{ 'ملاحظة': 'لا يوجد' }]), 'تم الإرسال');
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(hR.length ? hR : [{ 'ملاحظة': 'لا يوجد' }]), 'التسليم للتنسيق');
+      XLSX.writeFile(wb, `PARAMIND_Report_${new Date().toISOString().slice(0, 10)}.xlsx`);
+    }
+
+    window.addEventListener('DOMContentLoaded', loadState);
+  </script>
+</body>
+</html>
